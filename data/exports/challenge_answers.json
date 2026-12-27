@@ -1,0 +1,185 @@
+[
+  {
+    "question_id": "Q1",
+    "question": "Total delivered orders after cleaning (all 16 weeks)",
+    "answer": "316,981 delivered orders",
+    "value": 316981,
+    "sql_ref": "sql/kpis.sql::q1_total_delivered_orders",
+    "notes": "After removing 3,702 duplicate rows, 900 unique test orders, 8,661 cancelled orders, and linking 10,005 refund rows."
+  },
+  {
+    "question_id": "Q2",
+    "question": "Net GMV (GMV minus refunds) by city since launch (ranked)",
+    "answer": "#1 Bengaluru: \u20b932,123,771.74 | #2 Mumbai: \u20b929,164,027.49 | #3 Gurugram: \u20b917,017,372.66 | #4 Hyderabad: \u20b916,815,852.52",
+    "value": [
+      {
+        "city_rank_net_gmv": 1,
+        "city": "Bengaluru",
+        "gross_gmv": 32768928.7,
+        "refunded_gmv": 645156.96,
+        "net_gmv": 32123771.74
+      },
+      {
+        "city_rank_net_gmv": 2,
+        "city": "Mumbai",
+        "gross_gmv": 29750190.0,
+        "refunded_gmv": 586162.51,
+        "net_gmv": 29164027.49
+      },
+      {
+        "city_rank_net_gmv": 3,
+        "city": "Gurugram",
+        "gross_gmv": 17351666.92,
+        "refunded_gmv": 334294.26,
+        "net_gmv": 17017372.66
+      },
+      {
+        "city_rank_net_gmv": 4,
+        "city": "Hyderabad",
+        "gross_gmv": 17133019.82,
+        "refunded_gmv": 317167.3,
+        "net_gmv": 16815852.52
+      }
+    ],
+    "sql_ref": "sql/kpis.sql::q2_net_gmv_by_city",
+    "notes": "Refund rows (-R) linked to parent delivered orders by order_id."
+  },
+  {
+    "question_id": "Q3",
+    "question": "Night order share since launch (%)",
+    "answer": "16.89% (29,343 / 173,726)",
+    "value": 16.8904,
+    "sql_ref": "sql/kpis.sql::q3_night_order_share",
+    "notes": "Delivered orders placed 00:00\u201303:59:59 IST on or after 2026-09-28 00:00 IST."
+  },
+  {
+    "question_id": "Q4",
+    "question": "Average Order Value (GMV) Night vs Day since launch",
+    "answer": "Night: \u20b9475.08 | Day: \u20b9575.30",
+    "value": {
+      "night_aov": 475.08,
+      "day_aov": 575.3
+    },
+    "sql_ref": "sql/kpis.sql::q4_aov_night_vs_day",
+    "notes": "Gross GMV divided by delivered orders since launch."
+  },
+  {
+    "question_id": "Q5",
+    "question": "On-time % (delivered within promised minutes) Night vs Day since launch",
+    "answer": "Night: 80.31% | Day: 66.58% (Diff: +13.73 pp)",
+    "value": {
+      "night_on_time_pct": 80.31,
+      "day_on_time_pct": 66.58,
+      "diff_pp": 13.73
+    },
+    "sql_ref": "sql/kpis.sql::q5_ontime_night_vs_day",
+    "notes": "Inclusive SLA: delivered_minutes <= promised_minutes (15m night, 10m day)."
+  },
+  {
+    "question_id": "Q6",
+    "question": "Contribution margin per order Night vs Day since launch",
+    "answer": "Night: \u20b9-24.36/order | Day: \u20b994.88/order (Method B sensitivity: Night \u20b9-34.44, Day \u20b986.76)",
+    "value": {
+      "night_cm_per_order_method_a": -24.36,
+      "day_cm_per_order_method_a": 94.88,
+      "night_cm_per_order_method_b": -34.44,
+      "day_cm_per_order_method_b": 86.76,
+      "night_total_cm_method_a": -714893.05,
+      "day_total_cm_method_a": 13699481.55
+    },
+    "sql_ref": "sql/profitability.sql::q6_contribution_margin_night_vs_day",
+    "notes": "Method A: 22%*(Net GMV - Discount) + Delivery Fee - Rider - Packaging - Night Store Cost (896 store-nights x \u20b92,300)."
+  },
+  {
+    "question_id": "Q7",
+    "question": "City with most negative contribution margin per night order",
+    "answer": "Hyderabad (\u20b9-54.67/order Method A; \u20b9-63.64/order Method B), closely followed by Gurugram (\u20b9-53.49/order)",
+    "value": [
+      {
+        "city": "Hyderabad",
+        "delivered_orders": 5061,
+        "orders_per_store_night": 22.59375,
+        "cm_per_order_a": -54.673071803991306,
+        "cm_per_order_b": -63.643010156095634,
+        "contribution_margin_method_a": -276700.4164
+      },
+      {
+        "city": "Gurugram",
+        "delivered_orders": 5239,
+        "orders_per_store_night": 23.388392857142858,
+        "cm_per_order_a": -53.487669784309986,
+        "cm_per_order_b": -63.53184993319335,
+        "contribution_margin_method_a": -280221.902
+      },
+      {
+        "city": "Mumbai",
+        "delivered_orders": 8973,
+        "orders_per_store_night": 40.058035714285715,
+        "cm_per_order_a": -12.339003098183426,
+        "cm_per_order_b": -22.729320249637798,
+        "contribution_margin_method_a": -110717.87479999987
+      },
+      {
+        "city": "Bengaluru",
+        "delivered_orders": 10070,
+        "orders_per_store_night": 44.955357142857146,
+        "cm_per_order_a": -4.6924387288977165,
+        "cm_per_order_b": -15.056691439920558,
+        "contribution_margin_method_a": -47252.85800000001
+      }
+    ],
+    "sql_ref": "sql/profitability.sql::q7_city_night_contribution_margin",
+    "notes": "Driven by low order density (22.6 orders/store-night vs 44.9 in Bengaluru), inflating fixed store overhead to \u20b9101.80/order."
+  },
+  {
+    "question_id": "Q8",
+    "question": "Night repeat rate since launch (>=2 night orders / >=1 night order)",
+    "answer": "85.72% (7,687 / 8,968)",
+    "value": 85.7159,
+    "sql_ref": "sql/kpis.sql::q8_night_repeat_rate",
+    "notes": "Observed repeat rate over 8-week post-launch window; does not establish long-term habit or causality."
+  },
+  {
+    "question_id": "Q9",
+    "question": "Refund rate (Refunded GMV / GMV * 100) Night vs Day since launch",
+    "answer": "Night: 2.72% | Day: 1.81%",
+    "value": {
+      "night_refund_rate_pct": 2.7188,
+      "day_refund_rate_pct": 1.8104
+    },
+    "sql_ref": "sql/kpis.sql::q9_refund_rate_night_vs_day",
+    "notes": "Refund amounts attributed to parent order's daypart (preventing +6h refund timestamp cross-over bias)."
+  },
+  {
+    "question_id": "Q10",
+    "question": "Duplicate order rows removed",
+    "answer": "3,702 rows (3,685 non-test + 17 test)",
+    "value": 3702,
+    "sql_ref": "sql/kpis.sql::q10_q11_audit_counts",
+    "notes": "1,133 exact row duplicates + 2,569 city/timestamp-normalized duplicates; 0 true conflicts."
+  },
+  {
+    "question_id": "Q11",
+    "question": "Raw rows with timestamps stamped in UTC",
+    "answer": "102,224 raw rows (all source_system = legacy_pos)",
+    "value": 102224,
+    "sql_ref": "sql/kpis.sql::q10_q11_audit_counts",
+    "notes": "Normalized +05:30 to IST; empirical diurnal alignment matches app IST rows."
+  },
+  {
+    "question_id": "Q12",
+    "question": "Experiment: Night orders per assigned user (Free Delivery vs Control) & % lift",
+    "answer": "Free Delivery: 0.7467 | Control: 0.6501 | Abs Lift: +0.0966 | Rel Lift: +14.85% (p=1.66e-10)",
+    "value": {
+      "free_delivery_orders_per_user": 0.746706,
+      "control_orders_per_user": 0.650129,
+      "absolute_lift": 0.096577,
+      "relative_lift_pct": 14.85,
+      "ci_95_low": 0.06696,
+      "ci_95_high": 0.126193,
+      "p_value_welch": 1.6609750493178342e-10
+    },
+    "sql_ref": "sql/experiment.sql::q12_experiment_itt_summary",
+    "notes": "Intention-to-Treat across all 42,000 assigned users (21,098 treatment, 20,902 control) including 0-order users."
+  }
+]

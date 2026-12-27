@@ -1,0 +1,31 @@
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Raw & Row-Level Processed Competition Data (not redistributed in GitHub)
+data/raw/
+data/processed/*.parquet
+data/processed/*.duckdb
+data/processed/*.duckdb.wal
+data/processed/*.csv
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Raw-to-Cleaned Row Conservation",
+    "category": "Cleaning Audit",
+    "passed": true,
+    "expected": "336547",
+    "actual": "336547",
+    "details": "raw_rows - duplicates == unique test + cancelled + refunds + invalid + delivered."
+  },
+  {
+    "name": "Zero True Duplicate Conflicts",
+    "category": "Deduplication",
+    "passed": true,
+    "expected": "0",
+    "actual": "0",
+    "details": "All duplicate order_ids match identically after city & IST normalization."
+  },
+  {
+    "name": "Foreign Key Completeness",
+    "category": "Referential Integrity",
+    "passed": true,
+    "expected": "0 missing FKs",
+    "actual": "0 missing FKs",
+    "details": "Every non-test order joins to customers, stores, and riders."
+  },
+  {
+    "name": "Experiment Assignment Uniqueness",
+    "category": "Experiment Integrity",
+    "passed": true,
+    "expected": "42000 unique users, 0 missing order assignments",
+    "actual": "42000 unique users, 0 missing",
+    "details": "Every customer has exactly one experiment group."
+  },
+  {
+    "name": "Night Operational Boundary Integrity",
+    "category": "Timezone & Schedule",
+    "passed": true,
+    "expected": "0 pre-launch night orders, 0 disabled-store night orders",
+    "actual": "0 pre-launch night, 0 disabled-store night",
+    "details": "Verifies UTC-to-IST normalization prevents schedule boundary violations."
+  },
+  {
+    "name": "Refund 1:1 Linkage & Conservation",
+    "category": "Financial Integrity",
+    "passed": true,
+    "expected": "3,374,553.45",
+    "actual": "3,374,553.45",
+    "details": "100% of REFUNDED rows link to valid DELIVERED parent orders without double-counting."
+  },
+  {
+    "name": "Night Store-Night Spine Coverage",
+    "category": "Cost Allocation",
+    "passed": true,
+    "expected": "896 store-nights (16 stores x 56 nights = \u20b92,060,800)",
+    "actual": "896 store-nights (\u20b92,060,800.00)",
+    "details": "Includes all night-enabled stores across all post-launch nights."
+  },
+  {
+    "name": "Python vs DuckDB SQL Parity",
+    "category": "Reproducibility",
+    "passed": true,
+    "expected": "orders=316981, night=29343, net_gmv=95,121,024.41",
+    "actual": "orders=316981, night=29343, net_gmv=95,121,024.41",
+    "details": "Independent DuckDB SQL pipeline matches Python analytical engine."
+  }
+]
