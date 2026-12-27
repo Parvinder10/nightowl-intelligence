@@ -757,13 +757,13 @@ def build_animated_midnight_scene_svg(
           <circle cx="85" cy="30" r="4" fill="{EMERALD}" class="beacon"/>
           <text x="78" y="114" text-anchor="middle" fill="{EMERALD}" font-family="{MONO_FONT}" font-size="8" font-weight="700">TOP HUB: {escape(best_city.upper())}</text>
           <!-- Animated 00:00-04:00 IST Midnight Window Clock -->
-          <g transform="translate(148, 30)">
+          <g transform="translate(154, 24)">
             <circle cx="28" cy="28" r="24" fill="{BG_PANEL}" stroke="{CYAN}" stroke-opacity="0.7" stroke-width="1.4"/>
             <path d="M28 4A24 24 0 0 1 48.8 40L28 28Z" fill="{GOLD}" fill-opacity="0.24"/>
             <path d="M28 4A24 24 0 0 1 48.8 40" stroke="{GOLD}" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M28 28V11M28 28L42 36" stroke="{INK_LIGHT}" stroke-width="1.7" stroke-linecap="round"/>
             <circle cx="28" cy="28" r="2.5" fill="{GOLD}"/>
-            <text x="28" y="64" text-anchor="middle" fill="{GOLD}" font-family="{MONO_FONT}" font-size="8" font-weight="700">00–04 IST ({night_share_pct:.1f}% SHARE)</text>
+            <text x="28" y="90" text-anchor="middle" fill="{GOLD}" font-family="{MONO_FONT}" font-size="8" font-weight="700">00–04 IST ({night_share_pct:.1f}% SHARE)</text>
           </g>
           <!-- Animated Scooter Courier gliding along midnight route -->
           <g transform="translate(278, 56)">

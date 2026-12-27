@@ -84,7 +84,7 @@ def render_kpi_grid(cards: list[KpiCardSpec]) -> None:
             if icon_svg
             else ""
         )
-        delay_ms = idx * 45
+        delay_ms = idx * 28
         blocks.append(
             f'<div class="no-kpi-card" style="--accent-color: {escape(c.accent)}; animation-delay: {delay_ms}ms;">'
             f'<div class="no-kpi-head"><div class="no-kpi-label">{escape(c.label)}</div>{icon_html}</div>'
