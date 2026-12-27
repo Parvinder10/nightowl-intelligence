@@ -26,14 +26,14 @@ from app.components.ui_cards import (
 from app.styles.theme import PALETTE, apply_plotly_theme
 
 
-def _reset_scenario_state() -> None:
+def _reset_scenario_state(default_waiver_pct: float = 53.69) -> None:
     defaults = {
         "sc_cities": list(CANONICAL_CITIES),
         "sc_active_stores": 4,
         "sc_vol_pct": 0,
         "sc_aov_pct": 0,
         "sc_fee": 25,
-        "sc_waiver_pct": 54,
+        "sc_waiver_pct": float(default_waiver_pct),
         "sc_rider_pct": 0,
         "sc_store_cost_pct": 0,
         "sc_pkg": 7.0,
@@ -42,30 +42,30 @@ def _reset_scenario_state() -> None:
         st.session_state[k] = v
 
 
-def _apply_preset(preset_name: str) -> None:
+def _apply_preset(preset_name: str, default_waiver_pct: float = 53.69) -> None:
     if preset_name == "Baseline (Observed)":
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
     elif preset_name == "Base Case: End Free Delivery":
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
         st.session_state["sc_fee"] = 25
-        st.session_state["sc_waiver_pct"] = 0
+        st.session_state["sc_waiver_pct"] = 0.0
         st.session_state["sc_vol_pct"] = -7
     elif preset_name == "City-Selective (BEN + MUM, 3 Stores/City)":
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
         st.session_state["sc_cities"] = ["Bengaluru", "Mumbai"]
         st.session_state["sc_active_stores"] = 3
         st.session_state["sc_fee"] = 25
-        st.session_state["sc_waiver_pct"] = 0
+        st.session_state["sc_waiver_pct"] = 0.0
         st.session_state["sc_vol_pct"] = -7
     elif preset_name == "Optimistic (2 Stores/City + ₹29 Fee + AOV +10%)":
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
         st.session_state["sc_active_stores"] = 2
         st.session_state["sc_fee"] = 29
-        st.session_state["sc_waiver_pct"] = 0
+        st.session_state["sc_waiver_pct"] = 0.0
         st.session_state["sc_vol_pct"] = -5
         st.session_state["sc_aov_pct"] = 10
     elif preset_name == "Downside (Rider +15%, Vol -10%)":
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
         st.session_state["sc_rider_pct"] = 15
         st.session_state["sc_vol_pct"] = -10
 
@@ -76,8 +76,13 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     cost_params = ctx["bundle"]["cost_params"]
     method = filters["margin_method"]
 
+    post_night = orders.loc[orders["is_post_launch"] & orders["is_night"]]
+    default_waiver_pct = round(
+        float((post_night["delivery_fee"] == 0).mean() * 100.0) if not post_night.empty else 0.0, 2
+    )
+
     if "sc_cities" not in st.session_state:
-        _reset_scenario_state()
+        _reset_scenario_state(default_waiver_pct)
 
     render_page_header(
         "What-if Decision Studio",
@@ -113,12 +118,12 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         if preset_choice != "Custom / Current Controls" and st.button(
             "Apply Preset Assumptions", type="secondary"
         ):
-            _apply_preset(preset_choice)
+            _apply_preset(preset_choice, default_waiver_pct)
             st.rerun()
     with p_col2:
         st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
         if st.button("Reset to Baseline", use_container_width=True):
-            _reset_scenario_state()
+            _reset_scenario_state(default_waiver_pct)
             st.rerun()
 
     # Interactive Controls
@@ -137,7 +142,9 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
         with c2:
             sc_fee = st.slider("Night Delivery Fee (₹)", 0, 50, key="sc_fee")
-            sc_waiver = st.slider("Free-Delivery Waiver Share (%)", 0, 100, key="sc_waiver_pct")
+            sc_waiver = st.slider(
+                "Free-Delivery Waiver Share (%)", 0.0, 100.0, step=0.01, key="sc_waiver_pct"
+            )
             sc_aov = st.slider("Night AOV Change (%)", -25, 50, key="sc_aov_pct")
 
         with c3:

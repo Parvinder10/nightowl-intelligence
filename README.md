@@ -3,6 +3,10 @@
 
 An AI-powered unit economics, experimentation, and operational decision intelligence platform built for **Zippto** (India AI Open Round 2 — Data Analyst GenAI Challenge) to evaluate whether midnight-to-4 AM grocery delivery drives profitable, sustainable growth.
 
+- **Live Public Dashboard:** [https://nightowl-intelligence.streamlit.app/](https://nightowl-intelligence.streamlit.app/)
+- **GitHub Repository:** [https://github.com/Parvinder10/nightowl-intelligence](https://github.com/Parvinder10/nightowl-intelligence)
+- **Executive CFO Memo:** [reports/CFO_DECISION_MEMO.md](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/CFO_DECISION_MEMO.md)
+
 ![NightOwl Intelligence Executive Command Center](docs/screenshots/executive_command_center.png)
 
 ---
