@@ -116,6 +116,12 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 line=dict(color="#FBBF24", dash="dash", width=2.6),
             )
         )
+        short_map = {
+            "Hyderabad": "HYD",
+            "Gurugram": "GUR",
+            "Mumbai": "MUM",
+            "Bengaluru": "BEN",
+        }
         pos_map = {
             "Hyderabad": "bottom left",
             "Gurugram": "bottom right",
@@ -127,10 +133,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=city_night["orders_per_store_night"],
                 y=city_night[vcm_key],
                 mode="markers+text",
-                text=[
-                    f"{c} ({d:.1f})"
-                    for c, d in zip(city_night["city"], city_night["orders_per_store_night"])
-                ],
+                text=[short_map.get(c, c[:3].upper()) for c in city_night["city"]],
+                customdata=list(zip(city_night["city"], city_night["orders_per_store_night"])),
                 textposition=[pos_map.get(c, "bottom center") for c in city_night["city"]],
                 textfont=dict(size=10.5, color="#E2E8F0"),
                 name="Actual Blended Night Ops",
@@ -139,7 +143,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     color=[PALETTE["green"] if c in ("Bengaluru", "Mumbai") else PALETTE["red"] for c in city_night["city"]],
                     line=dict(width=1.5, color="#F8FAFC"),
                 ),
-                hovertemplate="%{text}<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
+                hovertemplate="%{customdata[0]} (%{customdata[1]:.1f} ord/store-night)<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
             )
         )
         # Counterfactual point if ₹25 free delivery removed (~+₹13.4/ord var CM & ~-7% vol)
@@ -155,8 +159,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             )
         )
         apply_plotly_theme(fig_q, height=400)
-        fig_q.update_xaxes(title_text="Orders per Store-Night", range=[10, 56])
-        fig_q.update_yaxes(title_text="Variable Contribution Margin per Order (₹)", range=[24, 136])
+        fig_q.update_xaxes(title_text="Orders per Store-Night", range=[10, 58])
+        fig_q.update_yaxes(title_text="Variable CM / Order (₹)", range=[24, 136])
         st.plotly_chart(fig_q, use_container_width=True)
 
     with col2:

@@ -312,7 +312,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_city.add_vline(x=0, line_color="#22D3EE", line_width=1.4, line_dash="dot")
         apply_plotly_theme(fig_city, height=370)
         fig_city.update_xaxes(
-            title_text="Night CM per Order (₹)",
+            title_text="CM / Order (₹)",
             range=[min(min_v * 1.18, -68), max(max_v * 1.45, 24)],
         )
         st.plotly_chart(fig_city, use_container_width=True)
