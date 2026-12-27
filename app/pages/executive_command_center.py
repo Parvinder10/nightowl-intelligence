@@ -292,7 +292,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 orientation="h",
                 marker=dict(color=colors, line=dict(width=1, color="rgba(248, 250, 252, 0.35)")),
                 text=[f"₹{v:,.2f}/ord" for v in c_sorted[cm_key]],
-                textposition="outside",
+                textposition=["inside" if abs(float(v)) >= 25 else "outside" for v in c_sorted[cm_key]],
+                insidetextanchor="middle",
                 textfont=dict(color="#F8FAFC", size=11.5),
                 cliponaxis=False,
                 hovertemplate="%{y}<br>Night CM/Order: ₹%{x:,.2f}<br>Orders: %{customdata:,}<extra></extra>",
@@ -301,7 +302,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         )
         fig_city.add_vrect(
             x0=0,
-            x1=max(max_v * 1.35, 15),
+            x1=max(max_v * 1.45, 24),
             fillcolor="rgba(16, 185, 129, 0.10)",
             line_width=0,
             annotation_text="Break-Even+",
@@ -312,7 +313,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         apply_plotly_theme(fig_city, height=370)
         fig_city.update_xaxes(
             title_text="Night CM per Order (₹)",
-            range=[min(min_v * 1.48, -75), max(max_v * 1.45, 20)],
+            range=[min(min_v * 1.18, -68), max(max_v * 1.45, 24)],
         )
         st.plotly_chart(fig_city, use_container_width=True)
 

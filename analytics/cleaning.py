@@ -528,10 +528,12 @@ def materialize_duckdb(
             con.execute(
                 f"CREATE OR REPLACE TABLE raw_cost_sheet AS SELECT * FROM read_json_auto('{raw_dir.as_posix()}/cost_sheet.json');"
             )
+            con.execute("CHECKPOINT;")
 
             for sql_file in ("cleaning.sql", "profitability.sql", "experiment.sql"):
                 sql_text = (SQL_DIR / sql_file).read_text(encoding="utf-8")
                 con.execute(sql_text)
+                con.execute("CHECKPOINT;")
         finally:
             con.close()
             gc.collect()

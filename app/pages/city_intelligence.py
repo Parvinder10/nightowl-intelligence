@@ -155,8 +155,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             )
         )
         apply_plotly_theme(fig_q, height=400)
-        fig_q.update_xaxes(title_text="Orders per Store-Night", range=[15, 56])
-        fig_q.update_yaxes(title_text="Variable Contribution Margin per Order (₹)", range=[34, 134])
+        fig_q.update_xaxes(title_text="Orders per Store-Night", range=[10, 56])
+        fig_q.update_yaxes(title_text="Variable Contribution Margin per Order (₹)", range=[24, 136])
         st.plotly_chart(fig_q, use_container_width=True)
 
     with col2:
