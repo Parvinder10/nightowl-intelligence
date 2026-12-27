@@ -140,7 +140,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         st.plotly_chart(fig_q, use_container_width=True)
 
     with col2:
-        render_section_title("Night Demand Drop-Off by Hour (00:00–03:59 IST)")
+        render_section_title("Night Demand Drop-Off by Hour (00:00–03:59 IST)", icon_key="clock")
         city_hourly_rows = []
         for city in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]:
             hp = compute_hourly_profile(orders, post_launch_only=True, cities=[city])

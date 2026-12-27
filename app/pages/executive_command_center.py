@@ -225,7 +225,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         st.plotly_chart(fig_wk, use_container_width=True)
 
     with col2:
-        render_section_title("Night Contribution Margin per Order by City")
+        render_section_title("Night Contribution Margin per Order by City", icon_key="city")
         fig_city = go.Figure()
         c_sorted = city_prof.sort_values(cm_key, ascending=True)
         colors = [PALETTE["green"] if v >= 0 else PALETTE["red"] for v in c_sorted[cm_key]]

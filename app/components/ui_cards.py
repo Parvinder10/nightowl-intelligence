@@ -9,6 +9,7 @@ import streamlit as st
 
 from app.components.illustrations import (
     CALLOUT_DOODLES,
+    EMPTY_DESK_ILLUSTRATION,
     HERO_ILLUSTRATIONS,
     SECTION_MARKS,
     svg_to_img,
@@ -50,8 +51,8 @@ def render_page_header(
             art_svg,
             css_class="no-hero-svg",
             alt=f"{title} editorial illustration",
-            width=240,
-            height=88,
+            width=304,
+            height=108,
         )
         if art_svg
         else ""
@@ -99,8 +100,8 @@ def render_callout(
             doodle_svg,
             css_class="no-callout-svg",
             alt="",
-            width=72,
-            height=64,
+            width=92,
+            height=74,
         )
         inner = (
             f'<div class="no-callout-flex">'
@@ -123,9 +124,22 @@ def render_callout(
 def render_section_title(text: str, icon_key: str | None = None) -> None:
     mark_svg = SECTION_MARKS.get(icon_key or "", "")
     mark_img = (
-        svg_to_img(mark_svg, css_class="no-section-svg", alt="", width=18, height=18)
+        svg_to_img(mark_svg, css_class="no-section-svg", alt="", width=20, height=20)
         if mark_svg
         else ""
     )
     mark_html = f'<span class="no-section-mark">{mark_img}</span>' if mark_img else ""
     st.html(f'<div class="no-section-title">{mark_html}<span>{escape(text)}</span></div>')
+
+
+def render_empty_vignette(caption: str = "") -> None:
+    """Render editorial briefing desk vignette in empty conversational whitespace."""
+    img_html = svg_to_img(
+        EMPTY_DESK_ILLUSTRATION,
+        css_class="no-vignette-svg",
+        alt="Editorial analytical briefing workflow illustration",
+        width=560,
+        height=138,
+    )
+    cap_html = f'<div class="no-vignette-cap">{escape(caption)}</div>' if caption else ""
+    st.html(f'<div class="no-vignette-wrap">{img_html}{cap_html}</div>')

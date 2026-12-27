@@ -5,7 +5,8 @@ An AI-powered unit economics, experimentation, and operational decision intellig
 
 - **Live Public Dashboard:** [https://nightowl-intelligence.streamlit.app/](https://nightowl-intelligence.streamlit.app/)
 - **GitHub Repository:** [https://github.com/Parvinder10/nightowl-intelligence](https://github.com/Parvinder10/nightowl-intelligence)
-- **Executive CFO Memo:** [reports/CFO_DECISION_MEMO.md](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/CFO_DECISION_MEMO.md)
+- **Executive CFO Report (PDF, with 1-Page Memo):** [reports/NightOwl_Intelligence_CFO_Report.pdf](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/NightOwl_Intelligence_CFO_Report.pdf)
+- **Executive CFO Memo (Markdown):** [reports/CFO_DECISION_MEMO.md](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/CFO_DECISION_MEMO.md)
 
 ![NightOwl Intelligence Executive Command Center](docs/screenshots/executive_command_center.png)
 

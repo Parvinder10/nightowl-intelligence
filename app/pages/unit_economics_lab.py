@@ -190,7 +190,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_cmp.update_yaxes(title_text="₹ per Delivered Order")
         st.plotly_chart(fig_cmp, use_container_width=True)
 
-    render_section_title("Store-Night Volume Distribution vs Break-Even Threshold (All 16 Night Stores)")
+    render_section_title("Store-Night Volume Distribution vs Break-Even Threshold (All 16 Night Stores)", icon_key="store")
     fig_hist = go.Figure()
     for city, col in [
         ("Bengaluru", PALETTE["green"]),

@@ -8,7 +8,12 @@ import streamlit as st
 
 from ai.copilot import CopilotResponse, NightOwlCopilot
 from ai.tools import AnalyticalToolRegistry
-from app.components.ui_cards import render_callout, render_page_header, render_section_title
+from app.components.ui_cards import (
+    render_callout,
+    render_empty_vignette,
+    render_page_header,
+    render_section_title,
+)
 
 
 SUGGESTED_QUESTIONS = [
@@ -133,6 +138,11 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     "missing_information": res.missing_information,
                 },
             }
+        )
+
+    if not st.session_state["copilot_history"] and not prompt:
+        render_empty_vignette(
+            "Select a suggested executive question above or ask your own to inspect verified tool outputs and grounding citations."
         )
 
     for msg in st.session_state["copilot_history"]:

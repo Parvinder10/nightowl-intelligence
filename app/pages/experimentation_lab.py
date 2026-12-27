@@ -164,7 +164,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_seg.update_xaxes(title_text="Absolute Lift in Night Orders / Assigned User (95% CI)")
         st.plotly_chart(fig_seg, use_container_width=True)
 
-    render_section_title("Randomization Balance & Pre-Launch AA Verification")
+    render_section_title("Randomization Balance & Pre-Launch AA Verification", icon_key="balance")
     bal_df = pd.DataFrame(
         [
             {

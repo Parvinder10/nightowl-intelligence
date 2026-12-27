@@ -128,7 +128,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     col3, col4 = st.columns(2, gap="large")
 
     with col3:
-        render_section_title("Night Buyer Segments")
+        render_section_title("Night Buyer Segments", icon_key="basket")
         st.dataframe(
             seg_df.rename(
                 columns={

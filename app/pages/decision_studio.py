@@ -246,7 +246,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         st.plotly_chart(fig_pre, use_container_width=True)
 
     with col2:
-        render_section_title("Sensitivity Surface: Night Delivery Fee vs Stores / City (8W CM ₹)")
+        render_section_title("Sensitivity Surface: Night Delivery Fee vs Stores / City (8W CM ₹)", icon_key="breakeven")
         fees = [0, 15, 25, 29, 35]
         store_counts = [4, 3, 2, 1]
         z_mat = []

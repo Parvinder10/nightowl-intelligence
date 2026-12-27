@@ -76,7 +76,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        render_section_title("Record Cleaning Funnel (Raw -> Delivered Analytical Population)")
+        render_section_title("Record Cleaning Funnel (Raw -> Delivered Analytical Population)", icon_key="funnel")
         stages = [
             "Raw CSV Rows",
             "Deduplicated (Unique order_id)",
@@ -103,7 +103,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         st.plotly_chart(fig_fun, use_container_width=True)
 
     with col2:
-        render_section_title("UTC-to-IST Proof: Hourly Distribution (app IST vs legacy_pos Converted vs Raw UTC)")
+        render_section_title("UTC-to-IST Proof: Hourly Distribution (app IST vs legacy_pos Converted vs Raw UTC)", icon_key="clock")
         app_hr = (
             orders.loc[orders["source_system"] == "app", "order_hour_ist"]
             .value_counts(normalize=True)
