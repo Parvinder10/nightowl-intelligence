@@ -184,15 +184,33 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         ]
         fig_cmp = go.Figure()
         fig_cmp.add_trace(
-            go.Bar(name="Night (00–04 IST)", x=comp_cats, y=night_vals, marker_color=PALETTE["violet"])
+            go.Bar(
+                name="Night (00–04 IST)",
+                x=comp_cats,
+                y=night_vals,
+                marker_color=PALETTE["violet"],
+                text=[f"₹{v:+,.0f}" for v in night_vals],
+                textposition="outside",
+                textfont=dict(color="#DDD6FE", size=10.5),
+                cliponaxis=False,
+            )
         )
         fig_cmp.add_trace(
-            go.Bar(name="Day (04–24 IST)", x=comp_cats, y=day_vals, marker_color=PALETTE["cyan"])
+            go.Bar(
+                name="Day (04–24 IST)",
+                x=comp_cats,
+                y=day_vals,
+                marker_color=PALETTE["cyan"],
+                text=[f"₹{v:+,.0f}" for v in day_vals],
+                textposition="outside",
+                textfont=dict(color="#A5F3FC", size=10.5),
+                cliponaxis=False,
+            )
         )
-        fig_cmp.add_hline(y=0, line_color="#64748B", line_width=1)
-        apply_plotly_theme(fig_cmp, height=420)
+        fig_cmp.add_hline(y=0, line_color="#94A3B8", line_width=1.2)
+        apply_plotly_theme(fig_cmp, height=430)
         fig_cmp.update_layout(barmode="group")
-        fig_cmp.update_yaxes(title_text="₹ per Delivered Order")
+        fig_cmp.update_yaxes(title_text="₹ per Delivered Order", range=[-95, 168])
         st.plotly_chart(fig_cmp, use_container_width=True)
 
     render_section_title("Store-Night Volume Distribution vs Break-Even Threshold (All 16 Night Stores)", icon_key="store")
@@ -215,12 +233,23 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 )
             )
     if np.isfinite(prof[be_key]):
+        fig_hist.add_vrect(
+            x0=prof[be_key],
+            x1=72,
+            fillcolor="rgba(16, 185, 129, 0.11)",
+            line_width=0,
+            annotation_text="Profitable Zone",
+            annotation_position="top right",
+            annotation_font=dict(color="#6EE7B7", size=10.5),
+        )
         fig_hist.add_vline(
             x=prof[be_key],
             line_dash="dash",
-            line_color="#F8FAFC",
+            line_color="#FBBF24",
+            line_width=1.8,
             annotation_text=f"Blended Break-Even ({prof[be_key]:.1f} ord/night)",
-            annotation_position="top right",
+            annotation_position="top left",
+            annotation_font=dict(color="#FDE68A", size=11),
         )
     apply_plotly_theme(fig_hist, height=340)
     fig_hist.update_layout(barmode="overlay")

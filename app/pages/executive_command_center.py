@@ -240,19 +240,26 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     y=dsub["delivered_orders"],
                     mode="lines+markers",
                     name=f"{dp} Orders",
-                    line=dict(color=color, width=2.5),
-                    marker=dict(size=7),
+                    line=dict(color=color, width=3.2 if dp == "Night" else 2.6),
+                    marker=dict(size=8, line=dict(width=1.2, color="#F8FAFC")),
                     fill="tozeroy" if dp == "Night" else None,
-                    fillcolor="rgba(139, 92, 246, 0.14)" if dp == "Night" else None,
+                    fillcolor="rgba(139, 92, 246, 0.18)" if dp == "Night" else None,
                     hovertemplate="Week %{x}<br>%{y:,} orders<extra>" + dp + "</extra>",
                 )
             )
+        fig_wk.add_vrect(
+            x0=8.5,
+            x1=16.5,
+            fillcolor="rgba(139, 92, 246, 0.09)",
+            line_width=0,
+        )
         fig_wk.add_vline(
             x=8.5,
             line_dash="dash",
             line_color=PALETTE["amber"],
             annotation_text="Night Launch (W9)",
-            annotation_position="bottom right",
+            annotation_position="top left",
+            annotation_font=dict(color="#FDE68A", size=11),
         )
         apply_plotly_theme(fig_wk, height=370)
         fig_wk.update_layout(hovermode="x unified")
@@ -276,15 +283,25 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 y=c_sorted["city"],
                 x=c_sorted[cm_key],
                 orientation="h",
-                marker=dict(color=colors),
+                marker=dict(color=colors, line=dict(width=1, color="rgba(248, 250, 252, 0.35)")),
                 text=[f"₹{v:,.2f}/ord" for v in c_sorted[cm_key]],
                 textposition="outside",
+                textfont=dict(color="#F8FAFC", size=11.5),
                 cliponaxis=False,
                 hovertemplate="%{y}<br>Night CM/Order: ₹%{x:,.2f}<br>Orders: %{customdata:,}<extra></extra>",
                 customdata=c_sorted["delivered_orders"],
             )
         )
-        fig_city.add_vline(x=0, line_color="#64748B", line_width=1)
+        fig_city.add_vrect(
+            x0=0,
+            x1=max(max_v * 1.35, 15),
+            fillcolor="rgba(16, 185, 129, 0.10)",
+            line_width=0,
+            annotation_text="Break-Even+",
+            annotation_position="top right",
+            annotation_font=dict(color="#6EE7B7", size=10.5),
+        )
+        fig_city.add_vline(x=0, line_color="#22D3EE", line_width=1.4, line_dash="dot")
         apply_plotly_theme(fig_city, height=370)
         fig_city.update_xaxes(
             title_text="Night CM per Order (₹)",

@@ -138,7 +138,14 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_tz.add_trace(
             go.Scatter(x=hrs, y=[pos_raw_hr.get(h, 0.0) for h in hrs], mode="lines", name="legacy_pos (Unconverted UTC — Misaligned)", line=dict(color=PALETTE["red"], width=1.8, dash="dash"))
         )
-        fig_tz.add_vrect(x0=3.7, x1=5.3, fillcolor="rgba(245,158,11,0.12)", line_width=0, annotation_text="04-06 IST Closed")
+        fig_tz.add_vrect(
+            x0=3.7,
+            x1=5.3,
+            fillcolor="rgba(245,158,11,0.18)",
+            line_width=0,
+            annotation_text="04–06 IST Closed",
+            annotation_font=dict(color="#FDE68A", size=10.5),
+        )
         apply_plotly_theme(fig_tz, height=370)
         fig_tz.update_xaxes(title_text="Hour of Day (00–23)", dtick=2)
         fig_tz.update_yaxes(title_text="Share of Orders (%)")

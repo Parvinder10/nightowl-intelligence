@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import logging
+import shutil
 from dataclasses import asdict, dataclass
 from datetime import timedelta
 from pathlib import Path
@@ -483,37 +485,64 @@ def materialize_duckdb(
 ) -> Path:
     """Create and populate the analytical DuckDB database using the repo SQL files."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    if db_path.exists():
-        db_path.unlink()
+    gc.collect()
 
-    con = duckdb.connect(str(db_path))
+    tmp_db = db_path.with_name(f"{db_path.name}.tmp")
+    tmp_wal = tmp_db.with_name(f"{tmp_db.name}.wal")
+    db_wal = db_path.with_name(f"{db_path.name}.wal")
+    tmp_dir = db_path.parent / ".duckdb_tmp"
+
+    for stale in (tmp_db, tmp_wal):
+        if stale.exists():
+            stale.unlink()
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
     try:
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_orders AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/orders.csv', header=true, all_varchar=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_customers AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/customers.csv', header=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_stores AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/stores.csv', header=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_riders AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/riders.csv', header=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_experiment_assignment AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/experiment_assignment.csv', header=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_cost_rider_by_hour AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/cost_rider_by_hour.csv', header=true);"
-        )
-        con.execute(
-            f"CREATE OR REPLACE TABLE raw_cost_sheet AS SELECT * FROM read_json_auto('{raw_dir.as_posix()}/cost_sheet.json');"
-        )
+        con = duckdb.connect(str(tmp_db))
+        try:
+            # Constrain pool size and spill temp files to db_path's volume rather than OS tmp.
+            con.execute(f"SET temp_directory='{tmp_dir.as_posix()}';")
+            con.execute("SET memory_limit='512MB';")
+            con.execute("SET threads=2;")
+            con.execute("SET preserve_insertion_order=false;")
 
-        for sql_file in ("cleaning.sql", "profitability.sql", "experiment.sql"):
-            sql_text = (SQL_DIR / sql_file).read_text(encoding="utf-8")
-            con.execute(sql_text)
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_orders AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/orders.csv', header=true, all_varchar=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_customers AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/customers.csv', header=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_stores AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/stores.csv', header=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_riders AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/riders.csv', header=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_experiment_assignment AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/experiment_assignment.csv', header=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_cost_rider_by_hour AS SELECT * FROM read_csv_auto('{raw_dir.as_posix()}/cost_rider_by_hour.csv', header=true);"
+            )
+            con.execute(
+                f"CREATE OR REPLACE TABLE raw_cost_sheet AS SELECT * FROM read_json_auto('{raw_dir.as_posix()}/cost_sheet.json');"
+            )
+
+            for sql_file in ("cleaning.sql", "profitability.sql", "experiment.sql"):
+                sql_text = (SQL_DIR / sql_file).read_text(encoding="utf-8")
+                con.execute(sql_text)
+        finally:
+            con.close()
+            gc.collect()
+
+        if db_wal.exists():
+            db_wal.unlink()
+        tmp_db.replace(db_path)
     finally:
-        con.close()
+        for leftover in (tmp_db, tmp_wal):
+            if leftover.exists():
+                leftover.unlink()
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
     return db_path

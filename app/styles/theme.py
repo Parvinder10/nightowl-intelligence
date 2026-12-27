@@ -174,10 +174,12 @@ def inject_global_styles() -> None:
             max-width: 100%;
             height: auto;
             display: block;
-            transition: transform 0.22s ease;
+            filter: drop-shadow(0 8px 20px rgba(6, 182, 212, 0.16));
+            transition: transform 0.22s ease, filter 0.22s ease;
         }
         .no-hero-svg:hover {
-            transform: scale(1.015);
+            transform: scale(1.018);
+            filter: drop-shadow(0 10px 26px rgba(139, 92, 246, 0.28));
         }
         .no-page-title {
             font-size: 1.74rem;
@@ -375,17 +377,18 @@ def inject_global_styles() -> None:
         }
 
         .no-story-card {
-            background: linear-gradient(135deg, rgba(17, 26, 48, 0.94) 0%, rgba(12, 18, 34, 0.96) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.24);
-            border-radius: 14px;
-            padding: 0.85rem 1rem 0.75rem 1rem;
-            margin: 0.4rem 0 1.15rem 0;
+            background: linear-gradient(135deg, rgba(16, 26, 48, 0.96) 0%, rgba(10, 16, 32, 0.98) 100%);
+            border: 1.5px solid rgba(34, 211, 238, 0.38);
+            border-radius: 15px;
+            padding: 0.9rem 1rem 0.78rem 1rem;
+            margin: 0.45rem 0 1.2rem 0;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
-            transition: border-color 0.2s ease;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), 0 0 22px rgba(139, 92, 246, 0.10);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .no-story-card:hover {
-            border-color: rgba(6, 182, 212, 0.42);
+            border-color: rgba(34, 211, 238, 0.68);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 28px rgba(6, 182, 212, 0.18);
         }
         .no-story-svg {
             max-width: 100%;
@@ -416,12 +419,26 @@ def inject_global_styles() -> None:
 
         .no-story-stage {
             background: linear-gradient(155deg, rgba(16, 25, 48, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.32);
+            border: 1.5px solid rgba(139, 92, 246, 0.48);
             border-radius: 16px;
             padding: 1rem 1.1rem 1.05rem 1.1rem;
             margin-bottom: 1.2rem;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 24px rgba(139, 92, 246, 0.12);
             animation: noCardIn 0.42s ease both;
+        }
+
+        [data-testid="stPlotlyChart"] {
+            background: linear-gradient(160deg, rgba(16, 26, 48, 0.95) 0%, rgba(10, 16, 32, 0.98) 100%);
+            border: 1.5px solid rgba(139, 92, 246, 0.40);
+            border-radius: 16px;
+            padding: 0.72rem 0.75rem 0.38rem 0.75rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 20px rgba(6, 182, 212, 0.08);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 0.65rem;
+        }
+        [data-testid="stPlotlyChart"]:hover {
+            border-color: rgba(34, 211, 238, 0.66);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 26px rgba(6, 182, 212, 0.16);
         }
         .no-stage-top {
             display: flex;
@@ -529,7 +546,7 @@ def inject_global_styles() -> None:
 
 
 def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 380) -> go.Figure:
-    """Apply rich, eye-pleasing NightOwl midnight styling to interactive Plotly figures."""
+    """Apply highlighted NightOwl midnight styling to interactive Plotly visualizations."""
     fig.update_layout(
         title=dict(
             text=title or "",
@@ -539,8 +556,8 @@ def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 3
         )
         if title
         else None,
-        paper_bgcolor="rgba(19, 29, 53, 0.56)",
-        plot_bgcolor="rgba(10, 15, 29, 0.48)",
+        paper_bgcolor="rgba(0, 0, 0, 0)",
+        plot_bgcolor="rgba(8, 13, 27, 0.68)",
         font=dict(family="Inter, sans-serif", size=12, color=PALETTE["text_secondary"]),
         height=height,
         margin=dict(l=52, r=28, t=54 if title else 42, b=52),
@@ -550,29 +567,29 @@ def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 3
             y=1.02,
             xanchor="left",
             x=0.0,
-            bgcolor="rgba(11, 16, 32, 0.78)",
-            bordercolor="rgba(148, 163, 184, 0.20)",
+            bgcolor="rgba(11, 16, 32, 0.86)",
+            bordercolor="rgba(139, 92, 246, 0.34)",
             borderwidth=1,
             font=dict(size=11, color=PALETTE["text_primary"]),
         ),
         hoverlabel=dict(
             bgcolor="#0F172A",
-            bordercolor="#8B5CF6",
+            bordercolor="#22D3EE",
             font=dict(family="JetBrains Mono, monospace", size=12, color="#F8FAFC"),
         ),
     )
     fig.update_xaxes(
         automargin=True,
-        gridcolor="rgba(148, 163, 184, 0.10)",
-        zerolinecolor="rgba(148, 163, 184, 0.22)",
-        tickfont=dict(color=PALETTE["text_secondary"]),
+        gridcolor="rgba(148, 163, 184, 0.14)",
+        zerolinecolor="rgba(148, 163, 184, 0.28)",
+        tickfont=dict(color="#E2E8F0"),
         title_font=dict(color=PALETTE["text_primary"]),
     )
     fig.update_yaxes(
         automargin=True,
-        gridcolor="rgba(148, 163, 184, 0.10)",
-        zerolinecolor="rgba(148, 163, 184, 0.22)",
-        tickfont=dict(color=PALETTE["text_secondary"]),
+        gridcolor="rgba(148, 163, 184, 0.14)",
+        zerolinecolor="rgba(148, 163, 184, 0.28)",
+        tickfont=dict(color="#E2E8F0"),
         title_font=dict(color=PALETTE["text_primary"]),
     )
     return fig

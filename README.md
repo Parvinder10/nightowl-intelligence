@@ -1,25 +1,25 @@
 # NightOwl Intelligence
 
-Unit economics, experimentation analysis, and scenario decision support for **Zippto's** midnight-to-4 AM grocery delivery operations.
+Unit economics, experimentation analysis, and scenario decision support for **Zippto's** midnight-to-4 AM grocery delivery operations (`00:00–04:00 IST`).
 
 - **Live Dashboard:** [https://nightowl-intelligence.streamlit.app/](https://nightowl-intelligence.streamlit.app/)
 - **Executive Report & CFO Memo (PDF):** [reports/NightOwl_Intelligence_CFO_Report.pdf](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/NightOwl_Intelligence_CFO_Report.pdf)
-- **Written CFO Decision Memo:** [reports/CFO_DECISION_MEMO.md](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/CFO_DECISION_MEMO.md)
+- **Written CFO Memo (Markdown):** [reports/CFO_DECISION_MEMO.md](https://github.com/Parvinder10/nightowl-intelligence/blob/main/reports/CFO_DECISION_MEMO.md)
 
 ![NightOwl Intelligence Dashboard Overview](docs/screenshots/executive_command_center.png)
 
 ---
 
-## Business Question & Executive Takeaways
+## Business Problem & Core Takeaways
 
-Zippto launched midnight-to-4 AM grocery delivery across four cities (16 night-enabled stores) eight weeks into a 16-week operational dataset (`2026-08-03` to `2026-11-22` IST), paired with a randomized free-delivery waiver on half of its 42,000 user base. Leadership faced two competing interpretations: Finance flagged cash burn in the night shift, while Growth argued that late-night subsidies drive customer habit and long-term retention.
+Eight weeks into launching midnight-to-4 AM delivery across four cities (16 night-enabled dark stores), Zippto faced an internal debate. Finance flagged cash burn in the midnight window, while Growth pointed to an 85.7% repeat rate and a +14.85% order lift from its randomized free-delivery test as proof of emerging customer habits.
 
-Auditing **340,249 raw order records** (cleaned down to **316,981 delivered orders**) resolves the disagreement:
+Auditing the full 16-week dataset (`340,249` raw rows cleaned to `316,981` delivered orders) separates basket economics from store overhead and subsidy effects:
 
-- **Night operations lose `-₹24.36` per order (`-₹714,893.05` total)** under primary cost-sheet accounting (`-₹34.44/order` when treating 100% of refunds as unrecovered shrinkage), compared with **`+₹94.88` per daytime order (`+₹13,699,481.55`)**.
-- **Basket economics are healthy before fixed store costs:** Every night order contributes **`+₹45.87` in variable margin** (`+₹59.13` when the ₹25 delivery fee is collected). The deficit comes from spreading `₹2,300/store-night` in fixed dark-store rent/staffing across under-utilized stores (`₹70.23/order` overall, exceeding `₹100/order` in Hyderabad).
-- **The free-delivery waiver lifted orders `+14.85%` (`p = 1.66e-10`) but diluted total margin by `₹261,129.63`:** Across all 42,000 assigned users (Intention-to-Treat), buyer trial barely moved (`21.53%` vs `21.18%`, `p = 0.376`) and daytime order spillover was statistically flat (`p = 0.275`), while weekly night orders declined `-10.3%` from Week 9 (`3,946`) to Week 16 (`3,538`).
-- **Strategic Path Forward:** End the blanket ₹25 delivery-fee waiver immediately, focus night operations on **Bengaluru** and **Mumbai** (where paid delivery brings stores above break-even), and consolidate or pause **Gurugram** and **Hyderabad** hubs until store throughput supports fixed costs.
+- **Current unit economics lose money:** Night orders lose **`-₹24.36` per order (`-₹714,893.05` over 8 weeks)** under standard cost-sheet accounting (`-₹34.44/order` if 100% of refunds are treated as unrecovered spoilage), while daytime orders earn **`+₹94.88` per order (`+₹13,699,481.55`)**.
+- **The basket itself is contribution-positive:** Before fixed store rent (`₹2,300/store-night`), night orders generate **`+₹45.87` per order** (`+₹59.13` when the ₹25 delivery fee is paid). Losses come from spreading fixed dark-store costs across low throughput in **Hyderabad (`22.6` orders/store-night, `-₹54.67/ord`)** and **Gurugram (`23.4` orders/store-night, `-₹53.49/ord`)**, alongside the delivery-fee waiver.
+- **Free delivery raised order frequency (`+14.85%`) while cutting total variable margin by `₹261,129.63`:** Across all 42,000 randomized users, waiving the ₹25 fee barely moved customer trial (`21.53%` vs `21.18%`, `p = 0.376`) and had no measurable effect on daytime ordering (`p = 0.275`). Weekly night volume also drifted down `-10.3%` from Week 9 (`3,946`) to Week 16 (`3,538`).
+- **Strategic direction:** End the blanket ₹25 delivery-fee waiver immediately, keep midnight operations open on paid delivery in **Bengaluru** (`45.0` orders/store-night) and **Mumbai** (`40.1` orders/store-night), and consolidate or pause **Hyderabad** and **Gurugram** dark stores until volume justifies fixed operating rent.
 
 ---
 
@@ -37,52 +37,40 @@ Auditing **340,249 raw order records** (cleaned down to **316,981 delivered orde
 | **Q8** | Night repeat rate since launch | **`85.72%`** (`7,687 / 8,968` night buyers) | [`sql/kpis.sql`](sql/kpis.sql) |
 | **Q9** | Refund rate (parent-linked) | **Night:** `2.72%` · **Day:** `1.81%` | [`sql/kpis.sql`](sql/kpis.sql) |
 | **Q10** | Duplicate order rows removed | **`3,702`** (`1,133` exact + `2,569` normalized; `0` financial conflicts) | [`sql/cleaning.sql`](sql/cleaning.sql) |
-| **Q11** | Raw rows stamped in UTC | **`102,224`** (`legacy_pos` records converted `+05:30` to IST) | [`sql/cleaning.sql`](sql/cleaning.sql) |
+| **Q11** | Raw rows stamped in UTC | **`102,224`** (`legacy_pos` records shifted `+05:30` to IST) | [`sql/cleaning.sql`](sql/cleaning.sql) |
 | **Q12** | Free-delivery experiment ITT lift | **Treatment:** `0.7467` vs **Control:** `0.6501` night orders/user · **`+14.85%`** (`p = 1.66e-10`) | [`sql/experiment.sql`](sql/experiment.sql) |
 
 ---
 
-## Repository Layout
+## Repository Structure
 
 ```text
 nightowl-intelligence/
-├── analytics/          # Data cleaning, UTC/IST normalization, KPIs, P&L allocation, ITT & scenarios
-├── sql/                # Standalone DuckDB SQL queries mirroring every metric in the analytical layer
-├── ai/                 # Controlled analytical Q&A tool registry, numeric claim auditor, and checks
-├── app/                # Clean Grey & White Streamlit interface across 8 interactive views
-├── scripts/            # Data setup runner (`setup_data.py`) and CFO PDF report builder
+├── analytics/          # Data hygiene, timezone normalization, KPIs, P&L allocation, ITT & scenarios
+├── sql/                # Standalone DuckDB SQL queries backing every reported figure
+├── ai/                 # Typed analytical Q&A tools and figure verification checks
+├── app/                # 8-view NightOwl dark interactive Streamlit dashboard
+├── scripts/            # Data bootstrap runner (`setup_data.py`) and CFO PDF report builder
 ├── tests/              # Unit fixtures, accounting checks, regression assertions, and app smoke tests
-├── docs/               # Data dictionary, data quality audit, lineage, methodology, and test documentation
-└── reports/            # Executive CFO Decision Memorandum (PDF & Markdown)
+├── docs/               # Architecture, Data Dictionary, Data Quality Audit, Methodology
+└── reports/            # CFO Decision Memorandum (PDF & Markdown)
 ```
-
-Supporting documentation is kept concise in [`docs/`](docs/): [Data Dictionary](docs/DATA_DICTIONARY.md), [Data Quality Report](docs/DATA_QUALITY_REPORT.md), [Methodology](docs/METHODOLOGY.md), [Data Lineage](docs/DATA_LINEAGE.md), [Architecture](docs/ARCHITECTURE.md), and [Test Report](docs/TEST_REPORT.md).
 
 ---
 
 ## Local Setup & Verification
 
 ```bash
-# 1. Install dependencies (Python 3.11+)
 pip install -r requirements.txt
-
-# 2. Build cleaned Parquet & DuckDB artifacts and check SQL/Python parity
 python scripts/setup_data.py
-
-# 3. Run the automated test suite (unit, financial, ITT, regression, UI smoke)
 pytest tests -v
-
-# 4. Launch the interactive dashboard locally
 streamlit run app/main.py
 ```
 
-Raw source records are excluded from version control and downloaded automatically on first startup when `AUTO_DOWNLOAD_DATASET=true`. All figures shown in the interface and reports trace back to the same underlying computation modules without duplicated formulas.
+Raw competition CSVs remain excluded from Git and download automatically on startup when `AUTO_DOWNLOAD_DATASET=true`.
 
 ---
 
-## Key Analytical Caveats
+## Scope & Caveats
 
-1. **Fixed Cost Granularity:** Night store rent/staffing (`₹2,300/store-night`) is supplied as a flat nightly rate without hourly splits, so savings from closing `03:00–04:00 IST` early require operational field validation.
-2. **Observation Window:** Post-launch spans 8 weeks (`2026-09-28` to `2026-11-22`), which cannot confirm multi-quarter retention or habit persistence.
-3. **Excluded Financial Line Items:** Corporate overhead, marketing acquisition cost (CAC), and item-level margin mix lie outside the operational extract.
-4. **Optional Narrative Key:** Without `OPENAI_API_KEY` set in `.env`, the CFO Briefing Room responds in audited rule-based synthesis mode backed by the same underlying numbers.
+Night store operating costs (`₹2,300/store-night`) are reported as a flat nightly rate without hourly staffing breakdowns, so exact labor savings from closing `03:00–04:00 IST` early require operational field verification. Corporate overhead, marketing acquisition costs, and item-level gross margins sit outside the supplied operational files, and an 8-week post-launch window cannot prove multi-quarter habit retention.

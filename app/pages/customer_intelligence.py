@@ -107,6 +107,15 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 textposition="outside",
             )
         )
+        fig_freq.add_vrect(
+            x0=1.5,
+            x1=float(freq_df["night_orders_placed"].max()) + 0.5,
+            fillcolor="rgba(139, 92, 246, 0.12)",
+            line_width=0,
+            annotation_text="Repeat Buyers (85.72%)",
+            annotation_position="top right",
+            annotation_font=dict(color="#DDD6FE", size=10.5),
+        )
         apply_plotly_theme(fig_freq, height=360)
         fig_freq.update_xaxes(title_text="Night Orders Placed Since Launch", dtick=1)
         fig_freq.update_yaxes(title_text="Number of Night Buyers")
@@ -126,6 +135,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 color_continuous_scale="Purples",
                 aspect="auto",
             )
+            fig_coh.update_traces(xgap=2, ygap=2)
             apply_plotly_theme(fig_coh, height=360)
             fig_coh.update_coloraxes(colorbar_title="% Active")
             st.plotly_chart(fig_coh, use_container_width=True)

@@ -237,7 +237,16 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 hovertemplate="%{y}<br>8W CM: ₹%{x:,.0f}<br>CM/Ord: ₹%{customdata:,.2f}<extra></extra>",
             )
         )
-        fig_pre.add_vline(x=0, line_color="#64748B", line_width=1)
+        fig_pre.add_vrect(
+            x0=0,
+            x1=max(max_cm * 1.45, 1_450_000),
+            fillcolor="rgba(16, 185, 129, 0.10)",
+            line_width=0,
+            annotation_text="Profitable Zone",
+            annotation_position="top right",
+            annotation_font=dict(color="#6EE7B7", size=10.5),
+        )
+        fig_pre.add_vline(x=0, line_color="#22D3EE", line_width=1.4, line_dash="dot")
         apply_plotly_theme(fig_pre, height=380)
         fig_pre.update_xaxes(
             title_text="Projected 8-Week Night Contribution Margin (₹)",
@@ -282,6 +291,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             color_continuous_midpoint=0,
             aspect="auto",
         )
+        fig_hm.update_traces(xgap=3, ygap=3)
         apply_plotly_theme(fig_hm, height=380)
         fig_hm.update_coloraxes(colorbar_title="CM (₹K)")
         st.plotly_chart(fig_hm, use_container_width=True)

@@ -98,13 +98,22 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         y_be = cost_params.night_store_cost_per_store_per_night_inr / x_curve
 
         fig_q = go.Figure()
+        fig_q.add_vrect(
+            x0=18,
+            x1=35,
+            fillcolor="rgba(244, 63, 94, 0.08)",
+            line_width=0,
+            annotation_text="Under-Utilized Zone",
+            annotation_position="top left",
+            annotation_font=dict(color="#FDA4AF", size=10),
+        )
         fig_q.add_trace(
             go.Scatter(
                 x=x_curve,
                 y=y_be,
                 mode="lines",
                 name="Break-Even Curve (Orders x VarCM = ₹2,300)",
-                line=dict(color="#F8FAFC", dash="dash", width=2),
+                line=dict(color="#FBBF24", dash="dash", width=2.6),
             )
         )
         fig_q.add_trace(
@@ -166,6 +175,15 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     marker_color=color,
                 )
             )
+        fig_hr.add_vrect(
+            x0=-0.45,
+            x1=1.45,
+            fillcolor="rgba(139, 92, 246, 0.13)",
+            line_width=0,
+            annotation_text="Peak 00:00–01:59 (71.9% Vol)",
+            annotation_position="top left",
+            annotation_font=dict(color="#DDD6FE", size=10.5),
+        )
         apply_plotly_theme(fig_hr, height=400)
         fig_hr.update_layout(barmode="group")
         fig_hr.update_xaxes(title_text="IST Hour Window")
