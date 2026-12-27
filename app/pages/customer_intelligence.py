@@ -38,6 +38,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             (f"Customer Base: {res['total_customers']:,}", "cyan"),
             (f"Night Buyers: {res['night_buyers']:,} ({res['night_penetration_pct']:.2f}%)", "violet"),
         ],
+        illustration_key="customer_behaviour",
     )
 
     render_kpi_grid(
@@ -83,12 +84,13 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "<b>not</b> a proven causal habit shift. Weekly night order volume tapered -10.3% from Week 9 (3,946) to Week 16 (3,538), "
         "and daytime order frequency of night buyers (3.44 orders) is virtually identical to day-only customers (3.44 orders).",
         tone="warning",
+        doodle_key="repeat_loop",
     )
 
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        render_section_title("Night Order Frequency Distribution (Orders per Buyer, W9–W16)")
+        render_section_title("Night Order Frequency Distribution (Orders per Buyer, W9–W16)", icon_key="loop")
         fig_freq = go.Figure()
         fig_freq.add_trace(
             go.Bar(

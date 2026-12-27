@@ -110,6 +110,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             (f"Period: {start_dt} to {end_dt}", "cyan"),
             (method_label, "neutral"),
         ],
+        illustration_key="executive_overview",
     )
 
     night_cm = prof["night"][cm_key]
@@ -185,12 +186,12 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     )
 
     rec_title, rec_body = _build_dynamic_recommendation(prof, city_prof, exp_res, method)
-    render_callout(rec_title, rec_body, tone="violet")
+    render_callout(rec_title, rec_body, tone="violet", doodle_key="executive_callout")
 
     col1, col2 = st.columns([1.1, 1.0], gap="large")
 
     with col1:
-        render_section_title("16-Week Order Volume Trajectory (Launch at Week 9)")
+        render_section_title("16-Week Order Volume Trajectory (Launch at Week 9)", icon_key="timeline")
         sub_orders = orders.loc[orders["city"].isin(cities)] if cities else orders
         weekly = compute_weekly_trends(sub_orders)
         fig_wk = go.Figure()

@@ -33,6 +33,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             (f"Validation Checks: {sum(c.passed for c in validations)}/{len(validations)} PASS", "cyan"),
             (f"True Conflicts: {audit.true_conflicting_order_ids}", "violet"),
         ],
+        illustration_key="data_methodology",
     )
 
     render_kpi_grid(
@@ -143,6 +144,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "As a result, <b>2,946 evening day-order refunds</b> (18:00–21:59 IST + 6h = 00:00–03:59 IST) fall into night hours by their own timestamp, "
         "while <b>1,357 night-order refunds</b> fall into morning hours (06:00–09:59 IST). Linking 1:1 by parent <code>order_id</code> prevents a major false inflation of night refund rate.",
         tone="violet",
+        doodle_key="refund_shift",
     )
 
     c_left, c_right = st.columns(2, gap="large")
@@ -157,7 +159,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         st.dataframe(city_df, use_container_width=True, hide_index=True)
 
     with c_right:
-        render_section_title("Automated Validation & Reconciliation Checks")
+        render_section_title("Automated Validation & Reconciliation Checks", icon_key="audit")
         st.dataframe(
             pd.DataFrame(
                 [

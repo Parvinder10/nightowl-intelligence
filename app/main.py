@@ -21,6 +21,7 @@ st.set_page_config(
 )
 
 from analytics.config import CANONICAL_CITIES
+from app.components.illustrations import SIDEBAR_EMBLEM_SVG, svg_to_img
 from app.data_loader import load_nightowl_workspace
 from app.pages import (
     cfo_briefing_room,
@@ -64,12 +65,19 @@ def main() -> None:
     max_post = pd.to_datetime(post_orders["order_date_ist"]).max().date()
 
     with st.sidebar:
-        st.markdown(
-            '<div class="no-brand-box">'
-            '<div class="no-brand-title">NIGHTOWL INTELLIGENCE</div>'
-            '<div class="no-brand-sub">Beyond the night shift. Into the numbers.</div>'
-            '</div>',
-            unsafe_allow_html=True,
+        emblem_img = svg_to_img(
+            SIDEBAR_EMBLEM_SVG,
+            css_class="no-brand-svg",
+            alt="NightOwl crest",
+            width=46,
+            height=32,
+        )
+        st.html(
+            '<div class="no-brand-box"><div class="no-brand-row">'
+            f'{emblem_img}'
+            '<div><div class="no-brand-title">NIGHTOWL INTELLIGENCE</div>'
+            '<div class="no-brand-sub">Beyond the night shift. Into the numbers.</div></div>'
+            '</div></div>'
         )
 
         selected_page = st.radio(

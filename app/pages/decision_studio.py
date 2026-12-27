@@ -91,6 +91,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             ("Hypothetical Assumptions Only", "violet"),
             (f"Method: {'A (22% Net GMV)' if method == 'method_a' else 'B (100% Refund Loss)'}", "cyan"),
         ],
+        illustration_key="decision_studio",
     )
 
     render_callout(
@@ -98,6 +99,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "All outputs in this studio are <b>hypothetical sensitivity simulations</b> computed from deterministic unit-economics identities — "
         "<b>not</b> causal predictions or machine-learning forecasts. Volume elasticity to fee or store consolidation must be field-tested.",
         tone="warning",
+        doodle_key="breakeven_sketch",
     )
 
     # Preset selector & reset row
@@ -209,7 +211,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        render_section_title("Strategic Presets Comparison (8-Week Night Contribution Margin)")
+        render_section_title("Strategic Presets Comparison (8-Week Night Contribution Margin)", icon_key="sliders")
         presets_df = build_preset_scenarios(orders, stores, cost_params, margin_method=method)
         short_names = [
             "Baseline (8W)",

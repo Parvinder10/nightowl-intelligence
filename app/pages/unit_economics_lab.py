@@ -67,6 +67,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             (f"Break-Even: {prof[be_key]:.1f} ord/store-night", "violet"),
             (f"Actual: {prof['actual_orders_per_store_night']:.1f} ord/store-night", "neutral"),
         ],
+        illustration_key="unit_economics",
     )
 
     render_kpi_grid(
@@ -112,12 +113,13 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         f"However, spreading <b>₹{cost_params.night_store_cost_per_store_per_night_inr:,.0f}/store-night</b> across only <b>{prof['actual_orders_per_store_night']:.1f} orders/store-night</b> "
         f"(vs <b>{prof[be_key]:.1f}</b> needed to break even) produces a <b>₹{n['night_store_cost_per_order']:,.2f}/order</b> fixed-cost burden.",
         tone="info",
+        doodle_key="margin_bridge",
     )
 
     col1, col2 = st.columns([1.15, 0.95], gap="large")
 
     with col1:
-        render_section_title("Day-to-Night Contribution Margin Bridge (₹ / Order, Method A)")
+        render_section_title("Day-to-Night Contribution Margin Bridge (₹ / Order, Method A)", icon_key="ledger")
         short_labels = [
             "Day CM",
             "Lower AOV",

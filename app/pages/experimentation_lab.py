@@ -40,6 +40,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             (f"Assigned Users: {res['assigned_users_total']:,} (incl. 0-order users)", "violet"),
             (f"Split: {res['free_delivery_users']:,} Treatment / {res['control_users']:,} Control", "cyan"),
         ],
+        illustration_key="experiment_analysis",
     )
 
     render_kpi_grid(
@@ -88,12 +89,13 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         f"(day orders/user {sp['treatment_mean']:.3f} vs {sp['control_mean']:.3f}, p={sp['p_value_welch']:.3f}). Waiving ₹25 on inframarginal orders reduced total variable margin from "
         f"<b>₹{ue['control_total_var_cm_a']:,.0f}</b> to <b>₹{ue['free_delivery_total_var_cm_a']:,.0f}</b>.",
         tone="warning",
+        doodle_key="rct_split",
     )
 
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        render_section_title("ITT Night Orders per User & Variable CM per User")
+        render_section_title("ITT Night Orders per User & Variable CM per User", icon_key="split")
         fig_comp = go.Figure()
         fig_comp.add_trace(
             go.Bar(

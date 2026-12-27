@@ -63,7 +63,7 @@ def inject_global_styles() -> None:
         .stMainBlockContainer,
         [data-testid="stMainBlockContainer"],
         .block-container {
-            padding-top: 1.4rem;
+            padding-top: 3.9rem !important;
             padding-bottom: 3rem;
             padding-left: 2rem !important;
             padding-right: 2rem !important;
@@ -77,6 +77,15 @@ def inject_global_styles() -> None:
             background: linear-gradient(135deg, rgba(139,92,246,0.16), rgba(6,182,212,0.10));
             border: 1px solid rgba(139, 92, 246, 0.30);
             margin-bottom: 1rem;
+        }
+        .no-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .no-brand-svg {
+            flex: 0 0 auto;
+            display: block;
         }
         .no-brand-title {
             font-size: 1.05rem;
@@ -95,11 +104,26 @@ def inject_global_styles() -> None:
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
             gap: 1rem;
             padding-bottom: 1rem;
             margin-bottom: 1.25rem;
             border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .no-header-copy {
+            flex: 1 1 360px;
+            min-width: 240px;
+        }
+        .no-header-art {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .no-hero-svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
         }
         .no-page-title {
             font-size: 1.7rem;
@@ -118,6 +142,7 @@ def inject_global_styles() -> None:
             display: flex;
             flex-wrap: wrap;
             gap: 0.45rem;
+            margin-top: 0.65rem;
         }
         .no-badge {
             font-family: 'JetBrains Mono', monospace;
@@ -209,6 +234,20 @@ def inject_global_styles() -> None:
             border: 1px solid rgba(148, 163, 184, 0.16);
             background: rgba(19, 28, 49, 0.88);
         }
+        .no-callout-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.1rem;
+        }
+        .no-callout-copy {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .no-callout-art {
+            flex: 0 0 auto;
+            opacity: 0.92;
+        }
         .no-callout-title {
             font-size: 0.96rem;
             font-weight: 700;
@@ -227,11 +266,30 @@ def inject_global_styles() -> None:
         .no-tone-negative { border-left: 3px solid #EF4444; background: rgba(239, 68, 68, 0.06); }
 
         .no-section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.48rem;
             font-size: 1.05rem;
             font-weight: 600;
             color: #F8FAFC;
             margin: 1.15rem 0 0.55rem 0;
             letter-spacing: -0.01em;
+        }
+        .no-section-mark {
+            display: inline-flex;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        @keyframes noPulseBeacon {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.42; }
+        }
+        .no-svg-pulse {
+            animation: noPulseBeacon 3.2s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .no-svg-pulse { animation: none; }
         }
 
         .stDataFrame {
@@ -239,14 +297,23 @@ def inject_global_styles() -> None:
             overflow: hidden;
         }
 
+        @media (max-width: 1024px) {
+            .no-hero-svg { width: 204px; height: auto; }
+        }
+
         @media (max-width: 768px) {
+            .stMainBlockContainer,
+            [data-testid="stMainBlockContainer"],
             .block-container {
-                padding-left: 0.9rem;
-                padding-right: 0.9rem;
-                padding-top: 1rem;
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+                padding-top: 3.7rem !important;
             }
             .no-page-title { font-size: 1.35rem; }
             .no-kpi-value { font-size: 1.25rem; }
+            .no-header-art { width: 100%; justify-content: flex-start; }
+            .no-hero-svg { width: 210px; height: auto; }
+            .no-callout-art { display: none; }
         }
         </style>
         """,

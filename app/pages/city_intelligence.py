@@ -49,6 +49,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             ("4 Cities x 7 Stores (4 Night-Enabled/City)", "violet"),
             ("No Fabricated Coordinates", "cyan"),
         ],
+        illustration_key="city_intelligence",
     )
 
     render_kpi_grid(
@@ -91,7 +92,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     col1, col2 = st.columns([1.05, 0.95], gap="large")
 
     with col1:
-        render_section_title("Store-Night Density vs Variable Margin (with ₹2,300 Break-Even Curve)")
+        render_section_title("Store-Night Density vs Variable Margin (with ₹2,300 Break-Even Curve)", icon_key="network")
         x_curve = np.linspace(18, 60, 120)
         y_be = cost_params.night_store_cost_per_store_per_night_inr / x_curve
 
@@ -175,6 +176,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "<b>Tier 1 (Bengaluru & Mumbai):</b> Average 44.9 and 40.1 orders/store-night. Ending the blanket ₹25 free-delivery waiver raises variable margin by ~₹13–14/order, pushing Bengaluru profitable and Mumbai right to break-even.<br>"
         "<b>Tier 2 (Gurugram & Hyderabad):</b> Average only 23.4 and 22.6 orders/store-night (~₹100/order fixed overhead). Even with ₹25 fees restored, 4 night stores per city cannot clear break-even without consolidating to 2 night-hub stores per city or curtailing 02:00–04:00 shifts.",
         tone="violet",
+        doodle_key="city_network",
     )
 
     render_section_title("Full City Scorecard: Night vs Day Comparison")

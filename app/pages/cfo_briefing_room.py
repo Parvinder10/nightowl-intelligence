@@ -71,6 +71,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "AI CFO Briefing Room",
         "Evidence-grounded executive analyst backed by controlled analytical functions and numerical claim auditing.",
         badges=[mode_badge, ("Zero Fabricated Metrics", "neutral")],
+        illustration_key="cfo_briefing",
     )
 
     render_callout(
@@ -78,6 +79,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "Every quantitative claim in the Copilot is traced to approved functions in <code>ai/tools.py</code> and audited by "
         "<code>ai/grounding.py</code>. Questions outside the 9 competition files (e.g., competitor data, corporate SG&A, customer PII) trigger explicit abstention.",
         tone="info",
+        doodle_key="grounding_seal",
     )
 
     if "copilot_history" not in st.session_state:
@@ -85,7 +87,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
     top_c1, top_c2 = st.columns([3.0, 1.0])
     with top_c1:
-        render_section_title("Suggested Executive Questions")
+        render_section_title("Suggested Executive Questions", icon_key="ledger")
     with top_c2:
         report_payload = registry.generate_cfo_report()
         st.download_button(
