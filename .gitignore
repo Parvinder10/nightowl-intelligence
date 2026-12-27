@@ -18,10 +18,8 @@ htmlcov/
 
 # Raw & Row-Level Processed Competition Data (not redistributed in GitHub)
 data/raw/
-data/processed/*.parquet
-data/processed/*.duckdb
-data/processed/*.duckdb.wal
-data/processed/*.csv
+data/processed/*
+!data/processed/cleaning_audit.json
 
 # OS / IDE / Logs
 .DS_Store

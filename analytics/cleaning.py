@@ -447,6 +447,17 @@ def clean_and_enrich_dataset(
         processed_dir.mkdir(parents=True, exist_ok=True)
         orders_clean.to_parquet(processed_dir / "orders_cleaned.parquet", index=False)
         cancelled_clean.to_parquet(processed_dir / "orders_cancelled.parquet", index=False)
+        customers.to_parquet(processed_dir / "customers.parquet", index=False)
+        stores.to_parquet(processed_dir / "stores.parquet", index=False)
+        riders.to_parquet(processed_dir / "riders.parquet", index=False)
+        experiment.to_parquet(processed_dir / "experiment.parquet", index=False)
+        rider_cost_df.to_parquet(processed_dir / "cost_rider_by_hour.parquet", index=False)
+        refund_df[["order_id", "gmv_num", "created_at_ist"]].to_parquet(
+            processed_dir / "refunds.parquet", index=False
+        )
+        (processed_dir / "cost_sheet.json").write_text(
+            (raw_dir / "cost_sheet.json").read_text(encoding="utf-8"), encoding="utf-8"
+        )
         (processed_dir / "cleaning_audit.json").write_text(
             json.dumps(audit.to_dict(), indent=2), encoding="utf-8"
         )

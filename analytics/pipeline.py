@@ -10,8 +10,14 @@ import duckdb
 import pandas as pd
 
 from analytics.bootstrap import ensure_raw_dataset
-from analytics.cleaning import clean_and_enrich_dataset
-from analytics.config import EXPORTS_DIR, PROCESSED_DIR, RAW_UNPACKED_DIR, SQL_DIR
+from analytics.cleaning import CleaningAudit, clean_and_enrich_dataset
+from analytics.config import (
+    EXPORTS_DIR,
+    PROCESSED_DIR,
+    RAW_UNPACKED_DIR,
+    SQL_DIR,
+    load_cost_parameters,
+)
 from analytics.experimentation import analyze_experiment
 from analytics.metrics import (
     compute_city_net_gmv_ranking,
@@ -226,16 +232,46 @@ def build_challenge_answers(
     return answers
 
 
-def run_full_pipeline(
-    raw_dir: Path = RAW_UNPACKED_DIR,
+def _processed_store_ready(processed_dir: Path) -> bool:
+    required = (
+        "orders_cleaned.parquet",
+        "orders_cancelled.parquet",
+        "customers.parquet",
+        "stores.parquet",
+        "riders.parquet",
+        "experiment.parquet",
+        "cost_rider_by_hour.parquet",
+        "refunds.parquet",
+        "cost_sheet.json",
+        "cleaning_audit.json",
+        "nightowl.duckdb",
+    )
+    return all((processed_dir / fname).exists() for fname in required)
+
+
+def load_processed_bundle(processed_dir: Path = PROCESSED_DIR) -> dict[str, Any]:
+    """Load pre-cleaned Parquet, dimension, and audit artifacts without raw CSVs."""
+    audit_dict = json.loads((processed_dir / "cleaning_audit.json").read_text(encoding="utf-8"))
+    return {
+        "orders": pd.read_parquet(processed_dir / "orders_cleaned.parquet"),
+        "cancelled": pd.read_parquet(processed_dir / "orders_cancelled.parquet"),
+        "refunds": pd.read_parquet(processed_dir / "refunds.parquet"),
+        "customers": pd.read_parquet(processed_dir / "customers.parquet"),
+        "stores": pd.read_parquet(processed_dir / "stores.parquet"),
+        "riders": pd.read_parquet(processed_dir / "riders.parquet"),
+        "experiment": pd.read_parquet(processed_dir / "experiment.parquet"),
+        "rider_cost": pd.read_parquet(processed_dir / "cost_rider_by_hour.parquet"),
+        "cost_params": load_cost_parameters(processed_dir),
+        "audit": CleaningAudit(**audit_dict),
+    }
+
+
+def _build_workspace_from_bundle(
+    bundle: dict[str, Any],
     processed_dir: Path = PROCESSED_DIR,
     exports_dir: Path = EXPORTS_DIR,
     persist: bool = True,
 ) -> dict[str, Any]:
-    """Run complete cleaning, DuckDB materialization, analytics, validation, and export generation."""
-    ensure_raw_dataset(raw_dir=raw_dir)
-    bundle = clean_and_enrich_dataset(raw_dir=raw_dir, processed_dir=processed_dir, persist=persist)
-
     orders = bundle["orders"]
     cancelled = bundle["cancelled"]
     stores = bundle["stores"]
@@ -315,3 +351,33 @@ def run_full_pipeline(
         "sql_results": sql_results,
         "challenge_answers": challenge_answers,
     }
+
+
+def load_or_run_pipeline(
+    raw_dir: Path = RAW_UNPACKED_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+    exports_dir: Path = EXPORTS_DIR,
+) -> dict[str, Any]:
+    """Load pre-materialized processed files for fast stateless startup, or run full ETL."""
+    if _processed_store_ready(processed_dir):
+        bundle = load_processed_bundle(processed_dir)
+        return _build_workspace_from_bundle(
+            bundle, processed_dir=processed_dir, exports_dir=exports_dir, persist=False
+        )
+    return run_full_pipeline(
+        raw_dir=raw_dir, processed_dir=processed_dir, exports_dir=exports_dir, persist=True
+    )
+
+
+def run_full_pipeline(
+    raw_dir: Path = RAW_UNPACKED_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+    exports_dir: Path = EXPORTS_DIR,
+    persist: bool = True,
+) -> dict[str, Any]:
+    """Run complete cleaning, DuckDB materialization, analytics, validation, and export generation."""
+    ensure_raw_dataset(raw_dir=raw_dir)
+    bundle = clean_and_enrich_dataset(raw_dir=raw_dir, processed_dir=processed_dir, persist=persist)
+    return _build_workspace_from_bundle(
+        bundle, processed_dir=processed_dir, exports_dir=exports_dir, persist=persist
+    )
