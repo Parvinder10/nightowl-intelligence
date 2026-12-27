@@ -131,17 +131,16 @@ def inject_global_styles() -> None:
         .no-brand-svg {
             flex: 0 0 auto;
             display: block;
-            width: 38px;
+            width: 34px;
             height: auto;
         }
         .no-brand-title {
-            font-size: 0.84rem;
+            font-size: 0.73rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
-            line-height: 1.2;
+            letter-spacing: 0.03em;
+            line-height: 1.24;
             color: #F8FAFC;
             margin: 0;
-            word-break: break-word;
         }
         .no-brand-sub {
             font-size: 0.71rem;

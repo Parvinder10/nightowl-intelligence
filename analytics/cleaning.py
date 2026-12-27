@@ -503,8 +503,8 @@ def materialize_duckdb(
         try:
             # Constrain pool size and spill temp files to db_path's volume rather than OS tmp.
             con.execute(f"SET temp_directory='{tmp_dir.as_posix()}';")
-            con.execute("SET memory_limit='512MB';")
-            con.execute("SET threads=2;")
+            con.execute("SET memory_limit='256MB';")
+            con.execute("SET threads=1;")
             con.execute("SET preserve_insertion_order=false;")
 
             con.execute(

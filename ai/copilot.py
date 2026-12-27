@@ -354,13 +354,13 @@ class NightOwlCopilot:
             n = mb["night"]
             d = mb["day"]
             answer = (
-                f"**Executive Unit Economics & CFO Recommendation ({mb['scope']['city']}, Since Launch W9–W16)**\n\n"
+                f"**Executive Unit Economics & Financial Summary ({mb['scope']['city']}, Since Launch W9–W16)**\n\n"
                 f"- **Night vs Day Contribution Margin (Method A):** Night loses **`₹{n['cm_per_order_a']:,.2f}`/order** (`₹{n['contribution_margin_method_a']:,.2f}` total across `{n['delivered_orders']:,}` orders), whereas Day earns **`₹{d['cm_per_order_a']:,.2f}`/order** (`₹{d['contribution_margin_method_a']:,.2f}` total). *(Method B 100% refund sensitivity: Night `₹{n['cm_per_order_b']:,.2f}`/order vs Day `₹{d['cm_per_order_b']:,.2f}`/order).*\n"
                 f"- **Why Night Loses Money (Cost Drivers):**\n"
                 f"  1. **Unabsorbed Night Store Overhead (`₹{n['night_store_cost_per_order']:,.2f}`/order):** `896` store-nights x `₹2,300` = `₹{n['night_store_cost_inr']:,.2f}` spread over only `{mb['actual_orders_per_store_night']:.1f}` orders/store-night vs break-even `{mb['breakeven_orders_per_store_night_a']:.1f}` orders/store-night.\n"
                 f"  2. **Higher Rider Cost (`₹{n['rider_cost_per_order']:,.2f}` vs `₹{d['rider_cost_per_order']:,.2f}`/order):** Night rider payout adds `₹{mb['rider_cost_gap_night_minus_day']:,.2f}`/order.\n"
                 f"  3. **Lower Night AOV & Waived Delivery Fee:** Night AOV is `₹{n['aov']:,.2f}` vs Day `₹{d['aov']:,.2f}`, while `free_delivery` waived `₹{ex['unit_economics_itt']['waived_delivery_fees_inr']:,.2f}` in fees (lowering variable CM from `₹{ex['unit_economics_itt']['control_var_cm_per_order_a']:,.2f}` to `₹{ex['unit_economics_itt']['free_delivery_var_cm_per_order_a']:,.2f}`/order).\n"
-                "- **Actionable CFO Recommendation:** (1) **End blanket free delivery** immediately (the RCT shows `{lift:+.2f}%` volume lift destroys net variable margin); (2) **Retain & optimize Bengaluru (`₹{ben:,.2f}`/ord) and Mumbai (`₹{mum:,.2f}`/ord)** where restoring the ₹25 fee clears break-even; (3) **Consolidate or pause Gurugram (`₹{gur:,.2f}`/ord) & Hyderabad (`₹{hyd:,.2f}`/ord)** unless store footprint is halved (`4 -> 2` stores/city).\n\n"
+                "- **Prioritized CFO Action Plan:** (1) **End blanket free delivery** immediately (the RCT shows `{lift:+.2f}%` volume lift destroys net variable margin); (2) **Retain & optimize Bengaluru (`₹{ben:,.2f}`/ord) and Mumbai (`₹{mum:,.2f}`/ord)** where restoring the ₹25 fee clears break-even; (3) **Consolidate or pause Gurugram (`₹{gur:,.2f}`/ord) & Hyderabad (`₹{hyd:,.2f}`/ord)** unless store footprint is halved (`4 -> 2` stores/city).\n\n"
                 f"**Sources:** `{mb['source_ref']}`, `{ex['source_ref']}`"
             ).format(
                 lift=ex["primary_itt"]["relative_lift_pct"],

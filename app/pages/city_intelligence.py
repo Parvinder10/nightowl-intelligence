@@ -116,37 +116,47 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 line=dict(color="#FBBF24", dash="dash", width=2.6),
             )
         )
+        pos_map = {
+            "Hyderabad": "bottom left",
+            "Gurugram": "bottom right",
+            "Mumbai": "bottom left",
+            "Bengaluru": "bottom right",
+        }
         fig_q.add_trace(
             go.Scatter(
                 x=city_night["orders_per_store_night"],
                 y=city_night[vcm_key],
                 mode="markers+text",
-                text=city_night["city"],
-                textposition="top center",
+                text=[
+                    f"{c} ({d:.1f})"
+                    for c, d in zip(city_night["city"], city_night["orders_per_store_night"])
+                ],
+                textposition=[pos_map.get(c, "bottom center") for c in city_night["city"]],
+                textfont=dict(size=10.5, color="#E2E8F0"),
                 name="Actual Blended Night Ops",
                 marker=dict(
                     size=np.sqrt(city_night["delivered_orders"]) * 0.35,
                     color=[PALETTE["green"] if c in ("Bengaluru", "Mumbai") else PALETTE["red"] for c in city_night["city"]],
                     line=dict(width=1.5, color="#F8FAFC"),
                 ),
-                hovertemplate="%{text}<br>Density: %{x:.1f} ord/store-night<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
+                hovertemplate="%{text}<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
             )
         )
-        # Counterfactual point if ₹25 free delivery removed (~+₹13.2/ord var CM & ~-7% vol)
+        # Counterfactual point if ₹25 free delivery removed (~+₹13.4/ord var CM & ~-7% vol)
         fig_q.add_trace(
             go.Scatter(
                 x=city_night["orders_per_store_night"] * 0.93,
                 y=city_night[vcm_key] + 13.4,
-                mode="markers+text",
-                text=[f"{c} (No Subsidy)" for c in city_night["city"]],
-                textposition="bottom center",
+                mode="markers",
+                customdata=city_night["city"],
                 name="Est. Without Free-Delivery Subsidy",
-                marker=dict(size=10, symbol="diamond", color=PALETTE["cyan"]),
+                marker=dict(size=10, symbol="diamond", color=PALETTE["cyan"], line=dict(width=1, color="#F8FAFC")),
+                hovertemplate="%{customdata} (No Subsidy Est.)<br>Density: %{x:.1f} ord/store-night<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
             )
         )
         apply_plotly_theme(fig_q, height=400)
-        fig_q.update_xaxes(title_text="Orders per Store-Night")
-        fig_q.update_yaxes(title_text="Variable Contribution Margin per Order (₹)")
+        fig_q.update_xaxes(title_text="Orders per Store-Night", range=[15, 56])
+        fig_q.update_yaxes(title_text="Variable Contribution Margin per Order (₹)", range=[34, 134])
         st.plotly_chart(fig_q, use_container_width=True)
 
     with col2:

@@ -185,12 +185,12 @@ def run_validation_suite(
         )
         checks.append(
             ValidationCheck(
-                name="Python vs DuckDB SQL Parity",
+                name="Python vs SQL Engine Parity",
                 category="Reproducibility",
                 passed=parity_ok,
                 expected=f"orders={len(orders)}, night={len(post_night)}, net_gmv={py_net_gmv:,.2f}",
                 actual=f"orders={sql_q1}, night={sql_night}, net_gmv={sql_net_gmv:,.2f}",
-                details="Independent DuckDB SQL pipeline matches Python analytical engine.",
+                details="Independent relational SQL pipeline matches Python analytical engine.",
             )
         )
 

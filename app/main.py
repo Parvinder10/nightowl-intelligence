@@ -75,7 +75,7 @@ def main() -> None:
         st.html(
             '<div class="no-brand-box"><div class="no-brand-row">'
             f'{emblem_img}'
-            '<div><div class="no-brand-title">NIGHTOWL INTELLIGENCE</div>'
+            '<div><div class="no-brand-title">NIGHTOWL<br/>INTELLIGENCE</div>'
             '<div class="no-brand-sub">Beyond the night shift. Into the numbers.</div></div>'
             '</div></div>'
         )

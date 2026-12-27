@@ -257,9 +257,16 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             x=8.5,
             line_dash="dash",
             line_color=PALETTE["amber"],
-            annotation_text="Night Launch (W9)",
-            annotation_position="top left",
-            annotation_font=dict(color="#FDE68A", size=11),
+        )
+        fig_wk.add_annotation(
+            x=8.7,
+            y=10800,
+            text="Night Launch (W9)",
+            showarrow=False,
+            xanchor="left",
+            font=dict(color="#FDE68A", size=11),
+            bgcolor="rgba(16, 24, 43, 0.72)",
+            borderpad=3,
         )
         apply_plotly_theme(fig_wk, height=370)
         fig_wk.update_layout(hovermode="x unified")
@@ -305,7 +312,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         apply_plotly_theme(fig_city, height=370)
         fig_city.update_xaxes(
             title_text="Night CM per Order (₹)",
-            range=[min(min_v * 1.48, -75), max(max_v * 1.35, 15)],
+            range=[min(min_v * 1.48, -75), max(max_v * 1.45, 20)],
         )
         st.plotly_chart(fig_city, use_container_width=True)
 

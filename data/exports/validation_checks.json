@@ -56,11 +56,11 @@
     "details": "Includes all night-enabled stores across all post-launch nights."
   },
   {
-    "name": "Python vs DuckDB SQL Parity",
+    "name": "Python vs SQL Engine Parity",
     "category": "Reproducibility",
     "passed": true,
     "expected": "orders=316981, night=29343, net_gmv=95,121,024.41",
     "actual": "orders=316981, night=29343, net_gmv=95,121,024.41",
-    "details": "Independent DuckDB SQL pipeline matches Python analytical engine."
+    "details": "Independent relational SQL pipeline matches Python analytical engine."
   }
 ]
