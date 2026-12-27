@@ -682,7 +682,7 @@ STORY_PANELS: dict[str, str] = {
             <rect x="0" y="4" width="214" height="76" rx="7" fill="{BG_PANEL}" stroke="{CYAN}" stroke-opacity="0.5"/>
             <text x="14" y="24" fill="{CYAN}" font-family="{MONO_FONT}" font-size="8" font-weight="600">BUYER CONVERSION</text>
             <text x="14" y="44" fill="{INK_LIGHT}" font-family="{MONO_FONT}" font-size="12" font-weight="700">21.5% vs 21.2%</text>
-            <text x="14" y="62" fill="{TEXT_MUTED}" font-family="{MONO_FONT}" font-size="7.8">Statistically flat (p = 0.376)</text>
+            <text x="14" y="62" fill="{TEXT_MUTED}" font-family="{MONO_FONT}" font-size="7.8">Statistically flat (p = 0.377)</text>
             <path d="M222 42H250" stroke="{GOLD}" stroke-width="1.5" stroke-linecap="round" class="route"/><path d="M245 38L250 42L245 46" stroke="{GOLD}" stroke-width="1.5" stroke-linecap="round"/>
             <rect x="258" y="4" width="218" height="76" rx="7" fill="{BG_PANEL}" stroke="{GOLD}" stroke-opacity="0.5"/>
             <text x="272" y="24" fill="{GOLD}" font-family="{MONO_FONT}" font-size="8" font-weight="600">WAIVED FEES GIVEN AWAY</text>
@@ -692,7 +692,7 @@ STORY_PANELS: dict[str, str] = {
             <rect x="520" y="4" width="200" height="76" rx="7" fill="{BG_TILE}" stroke="{CORAL}" class="beacon"/>
             <text x="534" y="24" fill="{VIOLET}" font-family="{MONO_FONT}" font-size="8" font-weight="600">NET EXPERIMENT MARGIN</text>
             <text x="534" y="44" fill="{CORAL}" font-family="{MONO_FONT}" font-size="12" font-weight="700">-₹261,130 ROI</text>
-            <text x="534" y="62" fill="{INK_LIGHT}" font-family="{MONO_FONT}" font-size="7.8">p = 2.09e-15 (margin loss)</text>
+            <text x="534" y="62" fill="{INK_LIGHT}" font-family="{MONO_FONT}" font-size="7.8">p = 7.31e-54 (margin loss)</text>
           </g>
         </svg>
         """

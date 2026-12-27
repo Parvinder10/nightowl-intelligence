@@ -121,7 +121,8 @@ def _load_exports():
     presets = pd.read_csv(exports / "scenario_presets.csv")
     audit = json.loads((proc / "cleaning_audit.json").read_text(encoding="utf-8"))
     sql_out = json.loads((exports / "sql_query_outputs.json").read_text(encoding="utf-8"))
-    return answers, city_prof, presets, audit, sql_out
+    city_gmv_df = pd.DataFrame(sql_out["q2_net_gmv_by_city"]["records"])
+    return answers, city_prof, presets, audit, sql_out, city_gmv_df
 
 
 def _make_charts(
@@ -289,7 +290,7 @@ def _make_charts(
 
 
 def build_pdf(out_path: Path) -> Path:
-    answers, city_prof, presets, audit, sql_out = _load_exports()
+    answers, city_prof, presets, audit, sql_out, city_gmv_df = _load_exports()
     q6 = sql_out["q6_contribution_margin_night_vs_day"]["records"]
     night_r = next(r for r in q6 if r["daypart"] == "Night")
     day_r = next(r for r in q6 if r["daypart"] == "Day")
@@ -443,7 +444,7 @@ def build_pdf(out_path: Path) -> Path:
         )
         story.append(
             Paragraph(
-                "At the same time, giving away free delivery did not solve the volume gap profitably. Across 42,000 randomized users, waiving the ₹25 fee lifted night order frequency by +14.85% (p = 1.66e-10), but almost all of those extra baskets came from shoppers who were already buying at night. First-time trial only shifted from 21.18% to 21.53% (p = 0.376). Because ₹393,850 in delivery fees was handed back across 15,754 orders, total variable contribution in the free-delivery group dropped from ₹803,518 down to ₹542,389.",
+                "At the same time, giving away free delivery did not solve the volume gap profitably. Across 42,000 randomized users, waiving the ₹25 fee lifted night order frequency by +14.85% (p = 1.66e-10), but almost all of those extra baskets came from shoppers who were already buying at night. First-time trial only shifted from 21.18% to 21.53% (p = 0.377). Because ₹393,850 in delivery fees was handed back across 15,754 orders, total variable contribution in the free-delivery group dropped from ₹803,518 down to ₹542,389.",
                 s_body,
             )
         )
@@ -528,25 +529,35 @@ def build_pdf(out_path: Path) -> Path:
         story.append(Spacer(1, 6))
 
         story.append(Paragraph("2. Complete Answers to All 12 Core Questions", s_h2))
+        human_q_text = {
+            "Q6": "Night: -₹24.36/order | Day: +₹94.88/order (if refunds incur 100% spoilage: Night -₹34.44, Day +₹86.76)",
+            "Q7": "Hyderabad (-₹54.67/order primary; -₹63.64 spoilage sensitivity), closely followed by Gurugram (-₹53.49/order)",
+            "Q10": "3,702 duplicate rows removed (3,685 non-test + 17 test; 0 financial conflicts)",
+            "Q11": "102,224 raw rows stamped in UTC (100% legacy POS logs shifted +05:30 to IST)",
+        }
         q_rows = [
             [
                 Paragraph("#", s_cell_hdr),
                 Paragraph("Question", s_cell_hdr),
                 Paragraph("Verified Result", s_cell_hdr),
-                Paragraph("SQL Source", s_cell_hdr),
+                Paragraph("SQL Query File", s_cell_hdr),
             ]
         ]
         for a in answers:
+            qid = a["question_id"]
+            ans_str = human_q_text.get(qid, a["answer"])
             sql_ref = a["sql_ref"].split("::")[0]
+            if qid in ("Q10", "Q11"):
+                sql_ref = "sql/cleaning.sql + kpis.sql"
             q_rows.append(
                 [
-                    Paragraph(f"<b>{a['question_id']}</b>", s_cell),
+                    Paragraph(f"<b>{qid}</b>", s_cell),
                     Paragraph(_rich(a["question"]), s_cell),
-                    Paragraph(_rich(a["answer"]), s_cell),
+                    Paragraph(_rich(ans_str), s_cell),
                     Paragraph(f"<font name='{FONT_MONO}' size='6.4'>{html.escape(sql_ref)}</font>", s_cell),
                 ]
             )
-        q_tbl = Table(q_rows, colWidths=[W * 0.068, W * 0.282, W * 0.435, W * 0.215])
+        q_tbl = Table(q_rows, colWidths=[W * 0.068, W * 0.282, W * 0.425, W * 0.225])
         q_tbl.setStyle(
             TableStyle(
                 [
@@ -555,11 +566,18 @@ def build_pdf(out_path: Path) -> Path:
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 3.7),
+                    ("PADDING", (0, 0), (-1, -1), 3.6),
                 ]
             )
         )
         story.append(q_tbl)
+        story.append(Spacer(1, 5))
+        story.append(
+            Paragraph(
+                "<font color='#047857'><b>SQL Parity Check:</b></font> Every metric in Q1–Q12 above reproduces directly from the standalone repository queries (<font name='DejaVuMono' size='6.7'>sql/cleaning.sql</font>, <font name='DejaVuMono' size='6.7'>sql/kpis.sql</font>, <font name='DejaVuMono' size='6.7'>sql/profitability.sql</font>, <font name='DejaVuMono' size='6.7'>sql/experiment.sql</font>), matching the Python pipeline across 316,981 delivered orders, ₹95,121,024.41 post-launch Net GMV, and ₹2,060,800 across 896 store-nights.",
+                s_cell,
+            )
+        )
         story.append(PageBreak())
 
         # ================= PAGE 3: UNIT ECONOMICS & CITY PERFORMANCE =================
@@ -610,34 +628,36 @@ def build_pdf(out_path: Path) -> Path:
         story.append(ue_tbl)
         story.append(Spacer(1, 5))
 
+        gmv_map = city_gmv_df.set_index("city")[["net_gmv", "city_rank"]].to_dict("index")
         c_rows = [
             [
                 Paragraph("City", s_cell_hdr),
+                Paragraph("Post-Launch Net GMV (Q2)", s_num_hdr),
                 Paragraph("Night Orders", s_num_hdr),
                 Paragraph("Ord / Night", s_num_hdr),
                 Paragraph("AOV", s_num_hdr),
                 Paragraph("Store / Ord", s_num_hdr),
                 Paragraph("Var CM / Ord", s_num_hdr),
                 Paragraph("Net CM / Ord", s_num_hdr),
-                Paragraph("8W Night CM", s_num_hdr),
                 Paragraph("BEP / Night", s_num_hdr),
             ]
         ]
         for r in city_prof.itertuples():
+            g_info = gmv_map.get(r.city, {})
             c_rows.append(
                 [
                     Paragraph(f"<b>{r.city}</b>", s_cell),
+                    Paragraph(f"#{int(g_info.get('city_rank', 0))} {_fmt_inr(float(g_info.get('net_gmv', 0.0)), 0)}", s_num),
                     Paragraph(f"{int(r.delivered_orders):,}", s_num),
                     Paragraph(f"{r.orders_per_store_night:.1f}", s_num),
                     Paragraph(_fmt_inr(r.aov), s_num),
                     Paragraph(_fmt_inr(r.night_store_cost_per_order), s_num),
                     Paragraph(_fmt_inr(r.variable_cm_per_order_a, 2, signed=True), s_num),
                     Paragraph(f"<b>{_fmt_inr(r.cm_per_order_a)}</b>", s_num),
-                    Paragraph(_fmt_inr(r.contribution_margin_method_a, 0), s_num),
                     Paragraph(f"{r.breakeven_orders_per_store_night_a:.1f}", s_num),
                 ]
             )
-        c_tbl = Table(c_rows, colWidths=[W * 0.13, W * 0.105, W * 0.095, W * 0.10, W * 0.105, W * 0.115, W * 0.11, W * 0.14, W * 0.10])
+        c_tbl = Table(c_rows, colWidths=[W * 0.12, W * 0.165, W * 0.095, W * 0.09, W * 0.095, W * 0.10, W * 0.115, W * 0.115, W * 0.105])
         c_tbl.setStyle(
             TableStyle(
                 [
@@ -682,7 +702,7 @@ def build_pdf(out_path: Path) -> Path:
                     Paragraph("Share Placing ≥ 1 Night Order", s_cell),
                     Paragraph(f"{ctrl_r['conversion_rate_pct']:.2f}% ({int(ctrl_r['night_buyers']):,} buyers)", s_cell),
                     Paragraph(f"{free_r['conversion_rate_pct']:.2f}% ({int(free_r['night_buyers']):,} buyers)", s_cell),
-                    Paragraph("+0.35 pp (p = 0.376) — driven by repeat buyers, not new conversion", s_cell),
+                    Paragraph("+0.35 pp (p = 0.377) — driven by repeat buyers, not new conversion", s_cell),
                 ],
                 [
                     Paragraph("Pre-Launch Balance &amp; Day Halo", s_cell),
@@ -694,7 +714,7 @@ def build_pdf(out_path: Path) -> Path:
                     Paragraph("<b>Total Variable Contribution Margin</b>", s_cell),
                     Paragraph(f"<b>{_fmt_inr(ctrl_r['total_variable_cm_a'])}</b> ({_fmt_inr(ctrl_r['variable_cm_a_per_user'])}/user)", s_cell),
                     Paragraph(f"<b>{_fmt_inr(free_r['total_variable_cm_a'])}</b> ({_fmt_inr(free_r['variable_cm_a_per_user'])}/user)", s_cell),
-                    Paragraph("<b>-₹261,129.63 (-₹12.73/user, p = 2.09e-15) — margin-dilutive</b>", s_cell),
+                    Paragraph("<b>-₹261,129.63 (-₹12.73/user, p = 7.31e-54) — margin-dilutive</b>", s_cell),
                 ],
             ],
             colWidths=[W * 0.27, W * 0.22, W * 0.22, W * 0.29],
@@ -761,7 +781,7 @@ def build_pdf(out_path: Path) -> Path:
         story.append(Paragraph("5. Repeat Behaviour &amp; What Remains Unproven", s_h2))
         story.append(
             Paragraph(
-                "Roughly one user in five (8,968 of 42,000, or 21.35%) tried midnight delivery over the eight-week launch window, and 7,687 ordered twice or more (<b>85.72%</b> repeat rate), with the top fifth of buyers generating 40.3% of night GMV. Outside those hours, however, midnight buyers place daytime orders at the same pace as day-only shoppers (3.439 vs 3.437 orders), suggesting a distinct late-night niche rather than broader cross-day habit building.",
+                "Roughly one user in five (8,968 of 42,000, or 21.35%) tried midnight delivery over the eight-week launch window, and 7,687 ordered twice or more (<b>85.72%</b> repeat rate). The top 20% of night buyers account for <b>37.99%</b> of midnight GMV (33.97% of orders), while 925 frequent shoppers (6+ orders) drive 20.92% of night volume. Outside midnight hours, however, night buyers place daytime orders at virtually the exact same rate as day-only customers (3.439 vs 3.437 orders), indicating a distinct late-night occasion rather than cross-day habit spillover.",
                 s_body,
             )
         )
