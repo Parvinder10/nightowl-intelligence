@@ -12,6 +12,7 @@ from app.components.illustrations import (
     EMPTY_DESK_ILLUSTRATION,
     HERO_ILLUSTRATIONS,
     SECTION_MARKS,
+    STORY_PANELS,
     svg_to_img,
 )
 
@@ -23,7 +24,7 @@ class KpiCardSpec:
     delta: str
     subtitle: str
     tone: str = "neu"  # pos | neg | warn | neu
-    accent: str = "#8B5CF6"
+    accent: str = "#374151"
 
 
 def render_page_header(
@@ -32,7 +33,7 @@ def render_page_header(
     badges: list[tuple[str, str]] | None = None,
     illustration_key: str | None = None,
 ) -> None:
-    """Render standardized SaaS page header with contextual scope badges and optional hero illustration."""
+    """Render standardized enterprise page header with scope badges and editorial hero illustration."""
     badge_html = ""
     if badges:
         items = []
@@ -132,6 +133,22 @@ def render_section_title(text: str, icon_key: str | None = None) -> None:
     st.html(f'<div class="no-section-title">{mark_html}<span>{escape(text)}</span></div>')
 
 
+def render_story_panel(story_key: str, caption: str = "") -> None:
+    """Render wide grey-and-white visual storytelling schematic across section whitespace."""
+    svg = STORY_PANELS.get(story_key, "")
+    if not svg:
+        return
+    img_html = svg_to_img(
+        svg,
+        css_class="no-story-svg",
+        alt=caption or "Analytical storytelling diagram",
+        width=760,
+        height=112,
+    )
+    cap_html = f'<div class="no-story-cap">{escape(caption)}</div>' if caption else ""
+    st.html(f'<div class="no-story-card">{img_html}{cap_html}</div>')
+
+
 def render_empty_vignette(caption: str = "") -> None:
     """Render editorial briefing desk vignette in empty conversational whitespace."""
     img_html = svg_to_img(
@@ -139,7 +156,7 @@ def render_empty_vignette(caption: str = "") -> None:
         css_class="no-vignette-svg",
         alt="Editorial analytical briefing workflow illustration",
         width=560,
-        height=138,
+        height=134,
     )
     cap_html = f'<div class="no-vignette-cap">{escape(caption)}</div>' if caption else ""
     st.html(f'<div class="no-vignette-wrap">{img_html}{cap_html}</div>')

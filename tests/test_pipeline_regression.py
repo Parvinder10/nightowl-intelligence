@@ -87,7 +87,7 @@ def test_streamlit_all_8_pages_smoke():
         "Experimentation Lab",
         "Customer Intelligence",
         "What-if Decision Studio",
-        "AI CFO Briefing Room",
+        "CFO Briefing Room",
         "Data Quality Lab",
     ]
     for pname in page_names:

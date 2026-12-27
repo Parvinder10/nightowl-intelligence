@@ -1,4 +1,4 @@
-"""Page 7: AI CFO Briefing Room (evidence-grounded conversational analyst & memo generator)."""
+"""Page 7: CFO Briefing Room (evidence-grounded interactive executive briefing & memo export)."""
 
 from __future__ import annotations
 
@@ -16,14 +16,13 @@ from app.components.ui_cards import (
 )
 
 
-SUGGESTED_QUESTIONS = [
+EXECUTIVE_QUESTIONS = [
     "Why is night delivery losing money?",
     "Which city should Zippto prioritize?",
     "Is the free-delivery experiment generating incremental demand?",
     "What happens if rider costs rise by 10%?",
     "Is there evidence that night customers repeat more frequently?",
     "What information is missing before the CFO can make a decision?",
-    "What was Blinkit's night AOV compared to Zippto?",
 ]
 
 
@@ -41,13 +40,13 @@ def _format_cfo_memo_download(report_data: dict[str, Any]) -> str:
         f"CM/Order (Method A) `₹{c['cm_per_order_method_a_inr']:,.2f}`, Total CM `₹{c['total_contribution_margin_inr']:,.2f}`"
         for c in report_data["city_comparison"]
     )
-    return f"""# NightOwl Intelligence — CFO Decision Briefing (Generated Live from Verified Engine)
+    return f"""# NightOwl Intelligence — CFO Decision Briefing (Live Analytical Summary)
 
 ## 1. Executive Verdict
 - **Night Operations CM (Method A):** `₹{n['cm_per_order_a']:,.2f}/order` (`₹{n['contribution_margin_method_a']:,.2f}` total across `{n['delivered_orders']:,}` orders) vs Day `+₹{d['cm_per_order_a']:,.2f}/order`.
 - **Method B Sensitivity (100% Refund Loss):** Night `₹{n['cm_per_order_b']:,.2f}/order` vs Day `+₹{d['cm_per_order_b']:,.2f}/order`.
 - **Experiment Causal Result (ITT across {ex['assigned_users_total']:,} users):** Free delivery raised night orders/user by `+{itt['relative_lift_pct']:.2f}%` (`p = {itt['p_value_welch']:.2e}`), **but** lowered variable margin from `₹{ue['control_total_var_cm_a']:,.2f}` to `₹{ue['free_delivery_total_var_cm_a']:,.2f}`.
-- **Recommended Action:** End the ₹25 free-delivery waiver immediately, retain Bengaluru & Mumbai night operations, and consolidate or pause Hyderabad & Gurugram unless store footprint is halved.
+- **Strategic Direction:** End the ₹25 free-delivery waiver immediately, retain Bengaluru & Mumbai night operations, and consolidate or pause Hyderabad & Gurugram unless store footprint is halved.
 
 ## 2. City Night Performance
 {city_lines}
@@ -64,25 +63,25 @@ def _format_cfo_memo_download(report_data: dict[str, Any]) -> str:
 
 def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     registry = AnalyticalToolRegistry(ctx)
-    copilot = NightOwlCopilot(registry)
+    engine = NightOwlCopilot(registry)
 
     mode_badge = (
-        ("OpenAI Tool-Grounded Mode", "violet")
-        if copilot.has_live_llm()
-        else ("Verified Deterministic Tool Mode (No OPENAI_API_KEY)", "cyan")
+        ("Live Narrative Engine", "violet")
+        if engine.has_live_llm()
+        else ("Audited Rule-Based Briefing Mode", "cyan")
     )
 
     render_page_header(
-        "AI CFO Briefing Room",
-        "Evidence-grounded executive analyst backed by controlled analytical functions and numerical claim auditing.",
-        badges=[mode_badge, ("Zero Fabricated Metrics", "neutral")],
+        "CFO Briefing Room",
+        "Evidence-grounded executive Q&A backed directly by the validated analytical tables and figure checks.",
+        badges=[mode_badge, ("Zero Unverified Figures", "neutral")],
         illustration_key="cfo_briefing",
     )
 
     render_callout(
-        "How Grounding Works",
-        "Every quantitative claim in the Copilot is traced to approved functions in <code>ai/tools.py</code> and audited by "
-        "<code>ai/grounding.py</code>. Questions outside the 9 competition files (e.g., competitor data, corporate SG&A, customer PII) trigger explicit abstention.",
+        "Calculation & Scope Boundaries",
+        "Every quantitative figure returned in this briefing is sourced directly from the validated analytical tables and audited prior to display. "
+        "Questions requesting external market data, corporate overhead, or personal customer records trigger an explicit scope notice.",
         tone="info",
         doodle_key="grounding_seal",
     )
@@ -92,7 +91,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
     top_c1, top_c2 = st.columns([3.0, 1.0])
     with top_c1:
-        render_section_title("Suggested Executive Questions", icon_key="ledger")
+        render_section_title("Key Executive Questions", icon_key="ledger")
     with top_c2:
         report_payload = registry.generate_cfo_report()
         st.download_button(
@@ -105,7 +104,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
     btn_cols = st.columns(3)
     selected_prompt: str | None = None
-    for idx, q_text in enumerate(SUGGESTED_QUESTIONS):
+    for idx, q_text in enumerate(EXECUTIVE_QUESTIONS):
         with btn_cols[idx % 3]:
             if st.button(q_text, key=f"sug_q_{idx}", use_container_width=True):
                 selected_prompt = q_text
@@ -115,7 +114,9 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             st.session_state["copilot_history"] = []
             st.rerun()
 
-    user_input = st.chat_input("Ask NightOwl CFO Copilot about margins, cities, experiment ROI, or what-if scenarios...")
+    user_input = st.chat_input(
+        "Ask about night margins, city unit economics, experiment lift, or what-if scenarios..."
+    )
     prompt = selected_prompt or user_input
 
     if prompt:
@@ -123,7 +124,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             {"role": m["role"], "content": m["content"]}
             for m in st.session_state["copilot_history"]
         ]
-        res: CopilotResponse = copilot.ask(prompt, history=history_msgs)
+        res: CopilotResponse = engine.ask(prompt, history=history_msgs)
         st.session_state["copilot_history"].append({"role": "user", "content": prompt})
         st.session_state["copilot_history"].append(
             {
@@ -142,7 +143,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
     if not st.session_state["copilot_history"] and not prompt:
         render_empty_vignette(
-            "Select a suggested executive question above or ask your own to inspect verified tool outputs and grounding citations."
+            "Select a key question above or enter your own to review validated financial and operational figures."
         )
 
     for msg in st.session_state["copilot_history"]:
@@ -151,12 +152,13 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             if msg["role"] == "assistant" and "meta" in msg:
                 meta = msg["meta"]
                 g = meta.get("grounding") or {}
-                tools = ", ".join(meta.get("tools_called") or []) or "none (abstention)"
+                sources = ", ".join(meta.get("tools_called") or []) or "scope boundary check"
+                mode_lbl = "verified_rule" if meta.get("mode") == "deterministic_verified" else "live_narrative"
                 status = (
-                    f"Mode: `{meta['mode']}` | Tools: `{tools}` | "
-                    f"Numbers Verified: `{g.get('matched_count', 0)}/{g.get('checked_count', 0)}` "
+                    f"Basis: `{mode_lbl}` | Modules: `{sources}` | "
+                    f"Figures Checked: `{g.get('matched_count', 0)}/{g.get('checked_count', 0)}` "
                     f"(Unverified: `{len(g.get('unverified_tokens', []))}`)"
                 )
                 st.caption(status)
-                with st.expander("Inspect Verified Tool Outputs & Grounding Audit"):
-                    st.json({"grounding": g, "missing_information": meta.get("missing_information", []), "tool_outputs": meta.get("tool_outputs", [])})
+                with st.expander("Inspect Underlying Calculation Outputs & Audit Check"):
+                    st.json({"audit": g, "missing_information": meta.get("missing_information", []), "module_outputs": meta.get("tool_outputs", [])})

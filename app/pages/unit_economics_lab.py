@@ -21,6 +21,7 @@ from app.components.ui_cards import (
     render_kpi_grid,
     render_page_header,
     render_section_title,
+    render_story_panel,
 )
 from app.styles.theme import PALETTE, apply_plotly_theme
 
@@ -115,6 +116,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         tone="info",
         doodle_key="margin_bridge",
     )
+    render_story_panel(
+        "unit_story",
+        "Store Density Leverage: Fixed ₹2,300/store-night overhead falls from ₹101.80/order in Hyderabad to ₹51.16/order in Bengaluru as nightly store throughput doubles.",
+    )
 
     col1, col2 = st.columns([1.15, 0.95], gap="large")
 
@@ -142,10 +147,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 text=[f"₹{v:+.1f}" if m == "relative" else f"₹{v:.1f}" for v, m in zip(bridge["impact_inr_per_order"], measures)],
                 textposition="outside",
                 cliponaxis=False,
-                increasing=dict(marker=dict(color=PALETTE["green"])),
-                decreasing=dict(marker=dict(color=PALETTE["red"])),
-                totals=dict(marker=dict(color=PALETTE["violet"])),
-                connector=dict(line=dict(color="rgba(148,163,184,0.3)")),
+                increasing=dict(marker=dict(color="#1F2937")),
+                decreasing=dict(marker=dict(color="#9CA3AF")),
+                totals=dict(marker=dict(color="#374151")),
+                connector=dict(line=dict(color="#D1D5DB")),
                 hovertext=bridge["driver"],
             )
         )
@@ -179,10 +184,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         ]
         fig_cmp = go.Figure()
         fig_cmp.add_trace(
-            go.Bar(name="Night (00–04 IST)", x=comp_cats, y=night_vals, marker_color=PALETTE["violet"])
+            go.Bar(name="Night (00–04 IST)", x=comp_cats, y=night_vals, marker_color="#1F2937")
         )
         fig_cmp.add_trace(
-            go.Bar(name="Day (04–24 IST)", x=comp_cats, y=day_vals, marker_color=PALETTE["cyan"])
+            go.Bar(name="Day (04–24 IST)", x=comp_cats, y=day_vals, marker_color="#9CA3AF")
         )
         fig_cmp.add_hline(y=0, line_color="#64748B", line_width=1)
         apply_plotly_theme(fig_cmp, height=420)
@@ -193,10 +198,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
     render_section_title("Store-Night Volume Distribution vs Break-Even Threshold (All 16 Night Stores)", icon_key="store")
     fig_hist = go.Figure()
     for city, col in [
-        ("Bengaluru", PALETTE["green"]),
-        ("Mumbai", PALETTE["cyan"]),
-        ("Gurugram", PALETTE["amber"]),
-        ("Hyderabad", PALETTE["red"]),
+        ("Bengaluru", "#111827"),
+        ("Mumbai", "#4B5563"),
+        ("Gurugram", "#9CA3AF"),
+        ("Hyderabad", "#D1D5DB"),
     ]:
         sub = spine.loc[spine["city"] == city]
         if not sub.empty:
@@ -204,7 +209,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 go.Histogram(
                     x=sub["order_count"],
                     name=city,
-                    opacity=0.72,
+                    opacity=0.68,
                     marker_color=col,
                     nbinsx=25,
                 )
@@ -213,7 +218,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_hist.add_vline(
             x=prof[be_key],
             line_dash="dash",
-            line_color="#F8FAFC",
+            line_color="#111827",
             annotation_text=f"Blended Break-Even ({prof[be_key]:.1f} ord/night)",
             annotation_position="top right",
         )

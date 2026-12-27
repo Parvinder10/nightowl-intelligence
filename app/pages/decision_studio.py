@@ -229,7 +229,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=presets_df["projected_cm_8w"],
                 y=y_names,
                 orientation="h",
-                marker_color=[PALETTE["green"] if v >= 0 else PALETTE["red"] for v in presets_df["projected_cm_8w"]],
+                marker_color=["#1F2937" if v >= 0 else "#9CA3AF" for v in presets_df["projected_cm_8w"]],
                 text=[f"₹{v/1000:,.0f}K" for v in presets_df["projected_cm_8w"]],
                 textposition="outside",
                 cliponaxis=False,
@@ -237,7 +237,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 hovertemplate="%{y}<br>8W CM: ₹%{x:,.0f}<br>CM/Ord: ₹%{customdata:,.2f}<extra></extra>",
             )
         )
-        fig_pre.add_vline(x=0, line_color="#64748B", line_width=1)
+        fig_pre.add_vline(x=0, line_color="#4B5563", line_width=1)
         apply_plotly_theme(fig_pre, height=380)
         fig_pre.update_xaxes(
             title_text="Projected 8-Week Night Contribution Margin (₹)",
@@ -278,7 +278,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             x=[f"₹{f} Fee (0% Waiver)" for f in fees],
             y=[f"{s} Stores/City" for s in store_counts],
             text_auto=".0f",
-            color_continuous_scale="RdYlGn",
+            color_continuous_scale=[[0.0, "#D1D5DB"], [0.49, "#F9FAFB"], [0.51, "#E5E7EB"], [1.0, "#1F2937"]],
             color_continuous_midpoint=0,
             aspect="auto",
         )

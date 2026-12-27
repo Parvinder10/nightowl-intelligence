@@ -42,7 +42,7 @@ PAGES = {
     "Experimentation Lab": experimentation_lab,
     "Customer Intelligence": customer_intelligence,
     "What-if Decision Studio": decision_studio,
-    "AI CFO Briefing Room": cfo_briefing_room,
+    "CFO Briefing Room": cfo_briefing_room,
     "Data Quality Lab": data_quality_lab,
 }
 
@@ -121,7 +121,7 @@ def main() -> None:
         st.caption(
             f"Pipeline Status: {'Verified (' + str(len(ctx['validations'])) + '/' + str(len(ctx['validations'])) + ' PASS)' if all_ok else 'Check Data Quality Lab'}"
         )
-        st.caption("Engine: Python 3.11 + DuckDB 2.0 SQL")
+        st.caption("Engine: Python Analytical Pipeline & SQL")
 
     filters = {
         "cities": selected_cities,

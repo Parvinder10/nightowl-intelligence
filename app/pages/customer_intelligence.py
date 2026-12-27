@@ -16,6 +16,7 @@ from app.components.ui_cards import (
     render_kpi_grid,
     render_page_header,
     render_section_title,
+    render_story_panel,
 )
 from app.styles.theme import PALETTE, apply_plotly_theme
 
@@ -86,6 +87,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         tone="warning",
         doodle_key="repeat_loop",
     )
+    render_story_panel(
+        "customer_story",
+        "Customer Reality Check: Strong 8-week repeat buying sits inside a small niche (21.4% of users) that shows gradual volume fade and no lift in daytime ordering.",
+    )
 
     col1, col2 = st.columns(2, gap="large")
 
@@ -97,7 +102,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=freq_df["night_orders_placed"],
                 y=freq_df["customer_count"],
                 name="Customers",
-                marker_color=PALETTE["violet"],
+                marker_color="#374151",
                 text=[f"{c:,}" for c in freq_df["customer_count"]],
                 textposition="outside",
             )
@@ -118,7 +123,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=x_labels,
                 y=y_labels,
                 text_auto=".1f",
-                color_continuous_scale="Purples",
+                color_continuous_scale="Greys",
                 aspect="auto",
             )
             apply_plotly_theme(fig_coh, height=360)

@@ -1,4 +1,4 @@
-"""Page 1: Executive Command Center (landing page & dynamic CFO recommendation)."""
+"""Page 1: Executive Command Center (landing page & dynamic CFO strategic summary)."""
 
 from __future__ import annotations
 
@@ -20,17 +20,18 @@ from app.components.ui_cards import (
     render_kpi_grid,
     render_page_header,
     render_section_title,
+    render_story_panel,
 )
 from app.styles.theme import PALETTE, apply_plotly_theme
 
 
-def _build_dynamic_recommendation(
+def _build_executive_summary(
     prof: dict[str, Any],
     city_prof: pd.DataFrame,
     exp_res: dict[str, Any],
     method_key: str,
 ) -> tuple[str, str]:
-    """Compute evidence-backed executive recommendation dynamically from analytical outputs."""
+    """Compute evidence-backed executive conclusion dynamically from analytical outputs."""
     cm_key = "cm_per_order_a" if method_key == "method_a" else "cm_per_order_b"
     tot_key = (
         "contribution_margin_method_a"
@@ -51,8 +52,8 @@ def _build_dynamic_recommendation(
     margin_diff = ue["free_delivery_total_var_cm_a"] - ue["control_total_var_cm_a"]
 
     headline = (
-        "RECOMMENDED STRATEGY: Restructure Night Operations — End Blanket Free Delivery, "
-        "Retain High-Density Cities (Bengaluru & Mumbai), and Consolidate/Pause Low-Density Cities"
+        "STRATEGIC CONCLUSION: Restructure Night Operations — End Blanket Fee Waivers, "
+        "Focus on High-Density Cities (Bengaluru & Mumbai), and Consolidate Low-Density Hubs"
     )
     body = (
         f"<strong>What the Data Demonstrates:</strong> Post-launch night orders earn <b>₹{night_cm:,.2f}/order</b> "
@@ -185,8 +186,12 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         ]
     )
 
-    rec_title, rec_body = _build_dynamic_recommendation(prof, city_prof, exp_res, method)
+    rec_title, rec_body = _build_executive_summary(prof, city_prof, exp_res, method)
     render_callout(rec_title, rec_body, tone="violet", doodle_key="executive_callout")
+    render_story_panel(
+        "executive_story",
+        "Visual Economics Story: Midnight baskets remain contribution-positive (+₹45.87), but fixed dark-store rent dilution (-₹70.23) and fee waivers push net margin to -₹24.36/order.",
+    )
 
     col1, col2 = st.columns([1.1, 1.0], gap="large")
 
@@ -195,7 +200,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         sub_orders = orders.loc[orders["city"].isin(cities)] if cities else orders
         weekly = compute_weekly_trends(sub_orders)
         fig_wk = go.Figure()
-        for dp, color in [("Day", PALETTE["cyan"]), ("Night", PALETTE["violet"])]:
+        for dp, color in [("Day", "#9CA3AF"), ("Night", "#1F2937")]:
             dsub = weekly.loc[weekly["daypart"] == dp]
             fig_wk.add_trace(
                 go.Scatter(
@@ -211,7 +216,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_wk.add_vline(
             x=8.5,
             line_dash="dash",
-            line_color=PALETTE["amber"],
+            line_color="#4B5563",
             annotation_text="Night Launch (W9)",
             annotation_position="bottom right",
         )
@@ -228,7 +233,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         render_section_title("Night Contribution Margin per Order by City", icon_key="city")
         fig_city = go.Figure()
         c_sorted = city_prof.sort_values(cm_key, ascending=True)
-        colors = [PALETTE["green"] if v >= 0 else PALETTE["red"] for v in c_sorted[cm_key]]
+        colors = ["#1F2937" if v >= 0 else "#6B7280" for v in c_sorted[cm_key]]
         min_v = float(c_sorted[cm_key].min())
         max_v = float(c_sorted[cm_key].max())
         fig_city.add_trace(

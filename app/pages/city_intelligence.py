@@ -17,6 +17,7 @@ from app.components.ui_cards import (
     render_kpi_grid,
     render_page_header,
     render_section_title,
+    render_story_panel,
 )
 from app.styles.theme import PALETTE, apply_plotly_theme
 
@@ -103,7 +104,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 y=y_be,
                 mode="lines",
                 name="Break-Even Curve (Orders x VarCM = ₹2,300)",
-                line=dict(color="#F8FAFC", dash="dash", width=2),
+                line=dict(color="#111827", dash="dash", width=2),
             )
         )
         fig_q.add_trace(
@@ -116,8 +117,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 name="Actual Blended Night Ops",
                 marker=dict(
                     size=np.sqrt(city_night["delivered_orders"]) * 0.35,
-                    color=[PALETTE["green"] if c in ("Bengaluru", "Mumbai") else PALETTE["red"] for c in city_night["city"]],
-                    line=dict(width=1.5, color="#F8FAFC"),
+                    color=["#1F2937" if c in ("Bengaluru", "Mumbai") else "#9CA3AF" for c in city_night["city"]],
+                    line=dict(width=1.5, color="#111827"),
                 ),
                 hovertemplate="%{text}<br>Density: %{x:.1f} ord/store-night<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
             )
@@ -131,7 +132,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 text=[f"{c} (No Subsidy)" for c in city_night["city"]],
                 textposition="bottom center",
                 name="Est. Without Free-Delivery Subsidy",
-                marker=dict(size=10, symbol="diamond", color=PALETTE["cyan"]),
+                marker=dict(size=10, symbol="diamond", color="#4B5563"),
             )
         )
         apply_plotly_theme(fig_q, height=400)
@@ -151,10 +152,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
         fig_hr = go.Figure()
         for city, color in [
-            ("Bengaluru", PALETTE["green"]),
-            ("Mumbai", PALETTE["cyan"]),
-            ("Gurugram", PALETTE["amber"]),
-            ("Hyderabad", PALETTE["red"]),
+            ("Bengaluru", "#111827"),
+            ("Mumbai", "#4B5563"),
+            ("Gurugram", "#9CA3AF"),
+            ("Hyderabad", "#D1D5DB"),
         ]:
             sub = ch_df.loc[ch_df["city"] == city]
             fig_hr.add_trace(
@@ -177,6 +178,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         "<b>Tier 2 (Gurugram & Hyderabad):</b> Average only 23.4 and 22.6 orders/store-night (~₹100/order fixed overhead). Even with ₹25 fees restored, 4 night stores per city cannot clear break-even without consolidating to 2 night-hub stores per city or curtailing 02:00–04:00 shifts.",
         tone="violet",
         doodle_key="city_network",
+    )
+    render_story_panel(
+        "city_story",
+        "Geographic Utilization Split: Tier-1 markets hold 64.9% of night order volume while Tier-2 dark stores incur identical ₹2,300/night fixed costs on half the throughput.",
     )
 
     render_section_title("Full City Scorecard: Night vs Day Comparison")
