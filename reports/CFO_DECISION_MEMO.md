@@ -1,9 +1,6 @@
-# Zippto Night Operations: Financial & Experimental Review
+# NightOwl Intelligence — Report
 
-**Prepared for:** Chief Financial Officer & Leadership Team  
-**Prepared by:** Parvinder Kaur  
-**Period Reviewed:** 16 Weeks (`2026-08-03` to `2026-11-22` IST), including 8 weeks post night launch (`2026-09-28` onward)  
-**Population:** `316,981` cleaned delivered orders (`173,726` post-launch: `29,343` Night and `144,383` Day) across `42,000` users and `28` dark stores (`16` night-enabled).
+## Should Zippto Continue Midnight-to-4 AM Delivery?
 
 *(Visual PDF edition with charts: [NightOwl_Intelligence_CFO_Report.pdf](NightOwl_Intelligence_CFO_Report.pdf))*
 
@@ -19,7 +16,7 @@ When we separate basket economics from store overhead, night orders actually ear
 
 Meanwhile, the 42,000-user free-delivery experiment shows why higher order counts did not pay off financially. Although free delivery lifted night orders per user by **`+14.85%`** (`p = 1.66e-10`), almost all of that lift came from repeat orders among people already shopping at night rather than new customer acquisition (`21.53%` trial vs `21.18%` in control, `p = 0.376`). Waiving ₹25 across all `15,754` treatment orders surrendered `₹393,850` in fees, dropped total variable contribution from **`₹803,518.29`** in control down to **`₹542,388.66`**, and produced no lift in daytime ordering (`3.45` vs `3.42` orders, `p = 0.275`). Over the same eight weeks, total night order volume also softened `-10.3%` from Week 9 (`3,946`) to Week 16 (`3,538`).
 
-**Recommended action:** Withdraw the blanket ₹25 free-delivery waiver immediately, keep **Bengaluru** (`45.0` orders/store-night) and **Mumbai** (`40.1` orders/store-night) running on paid delivery where they clear break-even, and consolidate **Hyderabad** (`22.6` orders/store-night) and **Gurugram** (`23.4` orders/store-night) from four night stores per city down to two central hubs (or pause low-density zones).
+**Practical direction:** Withdraw the blanket ₹25 free-delivery waiver immediately, keep **Bengaluru** (`45.0` orders/store-night) and **Mumbai** (`40.1` orders/store-night) running on paid delivery where they clear break-even, and consolidate **Hyderabad** (`22.6` orders/store-night) and **Gurugram** (`23.4` orders/store-night) from four night stores per city down to two central hubs (or pause low-density zones).
 
 ---
 

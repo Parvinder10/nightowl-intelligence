@@ -1,4 +1,4 @@
-"""Build a clean, humanised 4-page CFO Decision Report PDF from validated pipeline outputs."""
+"""Generate a clean, natural 4-page executive report PDF from validated pipeline outputs."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-# Executive Report Palette (Deep Navy, Teal, Forest Emerald, Slate, Crimson)
+# Clean editorial print palette
 NAVY = colors.HexColor("#1E293B")
 DARK_INK = colors.HexColor("#0F172A")
 SLATE = colors.HexColor("#475569")
@@ -108,7 +108,7 @@ def _footer(canvas, doc):
     canvas.line(15 * mm, 13 * mm, A4[0] - 15 * mm, 13 * mm)
     canvas.setFont(FONT_REG, 7.2)
     canvas.setFillColor(MUTED)
-    canvas.drawString(15 * mm, 9 * mm, "Zippto Night Operations Review  |  Prepared by Parvinder Kaur")
+    canvas.drawString(15 * mm, 9 * mm, "NightOwl Intelligence Report — Should Zippto Continue Midnight-to-4 AM Delivery?")
     canvas.drawRightString(A4[0] - 15 * mm, 9 * mm, f"Page {doc.page} of 4")
     canvas.restoreState()
 
@@ -133,7 +133,7 @@ def _make_charts(
     free_r: dict,
     presets: pd.DataFrame,
 ) -> tuple[Path, Path]:
-    """Render clean, executive colour charts from exported pipeline figures."""
+    """Render clean charts directly from exported pipeline figures."""
     plt.rcParams["font.family"] = "DejaVu Sans"
     plt.rcParams["axes.edgecolor"] = "#CBD5E1"
     plt.rcParams["axes.linewidth"] = 0.8
@@ -241,16 +241,16 @@ def _make_charts(
             va="bottom",
             fontsize=7.0,
             fontweight="bold",
-            color="#0F172A",
+            color="#0F766E" if vcm > 700 else "#0F172A",
         )
 
     ax4.set_facecolor("#F8FAFC")
     sc_names = [
-        "Baseline (Observed)",
+        "Current Baseline",
         "End Waiver (All Cities)",
-        "Focus BEN + MUM (3 Hubs)",
-        "Optimistic (2 Hubs, ₹29)",
-        "Downside (Rider +15%)",
+        "Bengaluru & Mumbai (3 Hubs)",
+        "2 Hubs/City + ₹29 Fee",
+        "Downside (+15% Rider)",
     ]
     sc_vals = (presets["projected_cm_8w"] / 1000.0).tolist()
     y_sc = np.arange(len(sc_vals))
@@ -261,7 +261,7 @@ def _make_charts(
     ax4.set_yticklabels(sc_names, fontsize=7.2, color="#1E293B")
     ax4.invert_yaxis()
     ax4.set_xlabel("Projected 8-Week Net Margin (₹ Thousands)", fontsize=7.8, color="#1E293B")
-    ax4.set_title("8-Week Margin Under Alternative Operating Plans", fontsize=8.8, fontweight="bold", color="#0F172A", pad=8)
+    ax4.set_title("8-Week Margin Across Operating Plans", fontsize=8.8, fontweight="bold", color="#0F172A", pad=8)
     ax4.set_xlim(-1750, 1480)
     ax4.tick_params(axis="x", labelsize=7.5, colors="#475569")
     ax4.grid(axis="x", color="#E2E8F0", linestyle="-", linewidth=0.6)
@@ -303,56 +303,48 @@ def build_pdf(out_path: Path) -> Path:
         )
 
         styles = getSampleStyleSheet()
-        s_kicker = ParagraphStyle(
-            "Kicker",
+        s_report_tag = ParagraphStyle(
+            "ReportTag",
             parent=styles["Normal"],
             fontName=FONT_BOLD,
-            fontSize=7.4,
-            leading=10,
-            textColor=MUTED,
+            fontSize=8.0,
+            leading=11,
+            textColor=SLATE,
         )
-        s_title = ParagraphStyle(
-            "MemoTitle",
+        s_topic = ParagraphStyle(
+            "TopicTitle",
             parent=styles["Heading1"],
             fontName=FONT_SERIF,
-            fontSize=15.5,
-            leading=19.5,
+            fontSize=16.2,
+            leading=20.2,
             textColor=DARK_INK,
-            spaceAfter=3,
-        )
-        s_sub = ParagraphStyle(
-            "MemoSub",
-            parent=styles["Normal"],
-            fontName=FONT_REG,
-            fontSize=8.4,
-            leading=11.5,
-            textColor=SLATE,
+            spaceAfter=4,
         )
         s_h2 = ParagraphStyle(
             "SectionH2",
             parent=styles["Heading2"],
             fontName=FONT_BOLD,
-            fontSize=9.8,
-            leading=13,
+            fontSize=10.0,
+            leading=13.5,
             textColor=DARK_INK,
-            spaceBefore=7,
-            spaceAfter=3,
+            spaceBefore=9,
+            spaceAfter=3.5,
         )
         s_body = ParagraphStyle(
             "Body",
             parent=styles["Normal"],
             fontName=FONT_REG,
-            fontSize=8.2,
-            leading=11.8,
+            fontSize=8.4,
+            leading=12.4,
             textColor=NAVY,
-            spaceAfter=4.5,
+            spaceAfter=5.0,
         )
         s_cell = ParagraphStyle(
             "Cell",
             parent=styles["Normal"],
             fontName=FONT_REG,
-            fontSize=7.2,
-            leading=9.6,
+            fontSize=7.3,
+            leading=10.0,
             alignment=TA_LEFT,
             textColor=NAVY,
         )
@@ -361,8 +353,8 @@ def build_pdf(out_path: Path) -> Path:
             "CellHdr",
             parent=styles["Normal"],
             fontName=FONT_BOLD,
-            fontSize=7.2,
-            leading=9.6,
+            fontSize=7.3,
+            leading=10.0,
             alignment=TA_LEFT,
             textColor=WHITE,
         )
@@ -374,37 +366,31 @@ def build_pdf(out_path: Path) -> Path:
             pagesize=A4,
             leftMargin=15 * mm,
             rightMargin=15 * mm,
-            topMargin=13 * mm,
+            topMargin=14 * mm,
             bottomMargin=16 * mm,
-            title="Zippto Night Operations Review — CFO Decision Memorandum",
-            author="Parvinder Kaur",
+            title="NightOwl Intelligence Report — Should Zippto Continue Midnight-to-4 AM Delivery?",
         )
         W = A4[0] - 30 * mm
         story = []
 
-        # ================= PAGE 1: 1-PAGE STANDALONE CFO MEMO =================
-        story.append(Paragraph("ZIPPTO NIGHT OPERATIONS REVIEW  |  CFO DECISION MEMORANDUM", s_kicker))
+        # ================= PAGE 1: EXECUTIVE NOTE =================
+        # Clean Report + Topic Name header only (no irrelevant metadata clutter)
+        story.append(Paragraph("NIGHTOWL INTELLIGENCE  ·  REPORT", s_report_tag))
         story.append(Spacer(1, 2))
-        story.append(Paragraph("Should Zippto Continue Midnight-to-4 AM Delivery?", s_title))
-        story.append(
-            Paragraph(
-                "To: Chief Financial Officer &amp; Leadership Team   |   From: Parvinder Kaur   |   Data Window: Aug 3 – Nov 22, 2026 (IST)",
-                s_sub,
-            )
-        )
-        story.append(Spacer(1, 4))
-        story.append(HRFlowable(width="100%", thickness=1.2, color=NAVY, spaceAfter=7))
+        story.append(Paragraph("Should Zippto Continue Midnight-to-4 AM Delivery?", s_topic))
+        story.append(HRFlowable(width="100%", thickness=1.2, color=NAVY, spaceAfter=9))
 
         verdict = Table(
             [
                 [
                     Paragraph(
-                        "<b>Summary Conclusion: Restructure the Footprint and End Blanket Fee Waivers</b><br/>"
-                        f"Zippto's midnight-to-4 AM window currently loses <b>{_fmt_inr(night_r['cm_per_order_a'])} per order</b> "
-                        f"(<b>{_fmt_inr(night_r['contribution_margin_a'], 0)}</b> across the first eight weeks, or {_fmt_inr(night_r['cm_per_order_b'])} per order if refunds are treated as unrecovered spoilage), "
-                        f"compared to <b>{_fmt_inr(day_r['cm_per_order_a'], 2, signed=True)}</b> earned per daytime order. However, shutting down the entire shift would walk away from sound unit economics: before fixed store rent, "
-                        "night orders bring in <b>+₹45.87</b> in variable margin (+₹59.13 when customers pay the ₹25 delivery fee). Current losses stem from running ₹2,300/night dark stores in sparsely ordered cities alongside a blanket free-delivery waiver that sacrificed fee revenue without lifting new-customer habits.<br/>"
-                        "<b>Recommended path:</b> Withdraw the blanket ₹25 delivery-fee waiver now, keep Bengaluru and Mumbai operating on paid delivery, and consolidate or pause Hyderabad and Gurugram hubs.",
+                        "<b>Bottom Line: Keep Midnight Delivery Selectively, Not Everywhere or For Free</b><br/>"
+                        f"Over the first eight weeks after launch, Zippto's midnight-to-4 AM orders lost <b>{_fmt_inr(night_r['cm_per_order_a'])} per order</b> "
+                        f"(<b>{_fmt_inr(night_r['contribution_margin_a'], 0)}</b> in total, or {_fmt_inr(night_r['cm_per_order_b'])}/order if every refunded item is written off as unrecoverable loss), "
+                        f"while daytime orders earned <b>{_fmt_inr(day_r['cm_per_order_a'], 2, signed=True)}/order</b>. Even so, closing the midnight shift everywhere would be the wrong call. "
+                        "Before dark-store rent is counted, night baskets actually clear <b>+₹45.87 per order</b> in variable margin (+₹59.13 when customers pay the standard ₹25 delivery fee). "
+                        "The losses come from paying ₹2,300 every night to keep stores open in low-volume cities while waiving delivery fees across half of users without creating lasting daytime demand.<br/>"
+                        "<b>Sensible path forward:</b> End the blanket ₹25 delivery-fee waiver right away, run paid midnight service in Bengaluru and Mumbai where store volume covers rent, and consolidate or pause Hyderabad and Gurugram hubs.",
                         s_body,
                     )
                 ]
@@ -417,20 +403,20 @@ def build_pdf(out_path: Path) -> Path:
                     ("BACKGROUND", (0, 0), (-1, -1), SURFACE),
                     ("LINEBEFORE", (0, 0), (0, -1), 3.0, ACCENT_BLUE),
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
-                    ("PADDING", (0, 0), (-1, -1), 7.5),
+                    ("PADDING", (0, 0), (-1, -1), 8.0),
                 ]
             )
         )
         story.append(verdict)
-        story.append(Spacer(1, 6))
+        story.append(Spacer(1, 7))
 
         kpi_tbl = Table(
             [
                 [
-                    Paragraph("<b>Night Contribution Margin</b><br/><font size='11' color='#BE123C'><b>-₹24.36 / ord</b></font><br/><font size='6.8' color='#475569'>8W Total: -₹714,893  |  Day: +₹94.88</font>", s_cell),
-                    Paragraph("<b>Basket Margin (Pre-Rent)</b><br/><font size='11' color='#047857'><b>+₹45.87 / ord</b></font><br/><font size='6.8' color='#475569'>Paid Fee: +₹59.13  |  Waived: +₹34.43</font>", s_cell),
-                    Paragraph("<b>Free-Delivery Experiment</b><br/><font size='11' color='#1D4ED8'><b>+14.85% Vol</b></font><br/><font size='6.8' color='#BE123C'>Margin Impact: -₹261,130 over 8W</font>", s_cell),
-                    Paragraph("<b>Weakest City (Hyderabad)</b><br/><font size='11' color='#BE123C'><b>-₹54.67 / ord</b></font><br/><font size='6.8' color='#475569'>22.6 orders/night vs 48.8 break-even</font>", s_cell),
+                    Paragraph("<b>Night Margin per Order</b><br/><font size='11' color='#BE123C'><b>-₹24.36</b></font><br/><font size='6.9' color='#475569'>8W Net: -₹714,893  |  Day: +₹94.88</font>", s_cell),
+                    Paragraph("<b>Pre-Rent Basket Margin</b><br/><font size='11' color='#047857'><b>+₹45.87</b></font><br/><font size='6.9' color='#475569'>Paid ₹25 Fee: +₹59.13  |  Free: +₹34.43</font>", s_cell),
+                    Paragraph("<b>Free-Delivery Test Lift</b><br/><font size='11' color='#1D4ED8'><b>+14.85%</b></font><br/><font size='6.9' color='#BE123C'>Net Variable Margin: -₹261,130</font>", s_cell),
+                    Paragraph("<b>Softest City (Hyderabad)</b><br/><font size='11' color='#BE123C'><b>-₹54.67</b></font><br/><font size='6.9' color='#475569'>22.6 orders/night vs 48.8 break-even</font>", s_cell),
                 ]
             ],
             colWidths=[W / 4.0] * 4,
@@ -441,39 +427,39 @@ def build_pdf(out_path: Path) -> Path:
                     ("BACKGROUND", (0, 0), (-1, -1), WHITE),
                     ("BOX", (0, 0), (-1, -1), 0.6, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.6, HAIRLINE),
-                    ("PADDING", (0, 0), (-1, -1), 6),
+                    ("PADDING", (0, 0), (-1, -1), 6.5),
                 ]
             )
         )
         story.append(kpi_tbl)
 
-        story.append(Paragraph("What the Numbers Tell Us", s_h2))
+        story.append(Paragraph("Why Midnight Orders Lose Money Today", s_h2))
         story.append(
             Paragraph(
-                "Most of the red ink comes from fixed store rent rather than delivery operations. Keeping 16 night-enabled dark stores open over 56 nights added ₹2,060,800 in fixed operating cost, or ₹70.23 for every night basket. Where nightly demand density holds up, unit economics approach break-even quickly: Bengaluru delivers 45.0 orders per store-night (-₹4.69/order), while Hyderabad (22.6) and Gurugram (23.4) pay nearly ₹100 per order in fixed rent alone.",
+                "The gap between night and day comes down to fixed store overhead rather than broken delivery economics. Keeping 16 dark stores staffed for 56 nights added ₹2,060,800 in fixed operating cost, which translates to ₹70.23 charged against every midnight basket. In cities with strong late-night demand, stores come close to paying that off: Bengaluru handles 45.0 orders per store-night and loses just ₹4.69 per order. In Hyderabad (22.6 orders/night) and Gurugram (23.4), each order ends up absorbing roughly ₹100 of store rent before accounting for rider payouts.",
                 s_body,
             )
         )
         story.append(
             Paragraph(
-                "At the same time, the randomized free-delivery test did not pay for itself. Waiving the ₹25 delivery fee increased night orders per user by +14.85% (p = 1.66e-10), yet barely moved the needle on customer trial (21.53% vs 21.18%, p = 0.376). Most of the waived fees went to shoppers who would have ordered anyway. Surrendering ₹393,850 across 15,754 orders pulled total variable margin down from ₹803,518 in the control group to ₹542,389.",
+                "At the same time, giving away free delivery did not solve the volume gap profitably. Across 42,000 randomized users, waiving the ₹25 fee lifted night order frequency by +14.85% (p = 1.66e-10), but almost all of those extra baskets came from shoppers who were already buying at night. First-time trial only shifted from 21.18% to 21.53% (p = 0.376). Because ₹393,850 in delivery fees was handed back across 15,754 orders, total variable contribution in the free-delivery group dropped from ₹803,518 down to ₹542,389.",
                 s_body,
             )
         )
         story.append(
             Paragraph(
-                "On the surface, an 85.72% eight-week night repeat rate looks encouraging, but deeper cuts weaken the habit argument. Night volume softened -10.3% between Week 9 (3,946 orders) and Week 16 (3,538), and customers who received free night delivery placed essentially the same number of daytime orders as control users (3.45 vs 3.42, p = 0.275).",
+                "The 85.72% night repeat rate also looks stronger at first glance than the broader trend supports. Repeat ordering held inside a fairly small slice of the user base (21.35%), weekly night orders slipped -10.3% from Week 9 (3,946) to Week 16 (3,538), and shoppers who enjoyed free midnight delivery placed virtually the same number of daytime orders as control users (3.45 vs 3.42, p = 0.275).",
                 s_body,
             )
         )
 
-        story.append(Paragraph("90-Day Rollout Plan", s_h2))
+        story.append(Paragraph("Practical Steps Over the Next Quarter", s_h2))
         road_tbl = Table(
             [
                 [
-                    Paragraph("<b>First 30 Days</b><br/>Drop the blanket ₹25 free-delivery waiver across all cities; retain Bengaluru and Mumbai on paid delivery; run a small test granting free delivery only on baskets over ₹599.", s_cell),
-                    Paragraph("<b>Days 31 to 60</b><br/>Consolidate Hyderabad and Gurugram from four stores per city into two hub locations (or pause); trial closing the low-volume 03:00–04:00 IST hour (10.1% of orders) and tighten late-night picking accuracy.", s_cell),
-                    Paragraph("<b>Days 61 to 90</b><br/>Review 16-week cohort retention once subsidies come off; expand night store count only in micro-markets holding at least 40 orders per store-night at positive unit margin.", s_cell),
+                    Paragraph("<b>Immediate Pricing Change</b><br/>Turn off the blanket ₹25 delivery-fee waiver across all cities, keep Bengaluru and Mumbai open on standard paid fees, and test a threshold offer waiving fees only above ₹599 baskets.", s_cell),
+                    Paragraph("<b>Store &amp; Hour Consolidation</b><br/>Merge Hyderabad and Gurugram from four night hubs down to two central hubs per city (or pause low-density zones), and test trimming the quiet 03:00–04:00 IST hour alongside tighter late-night picking checks.", s_cell),
+                    Paragraph("<b>Expansion Gate at 16 Weeks</b><br/>Track cohort retention after subsidies come off before reopening night hours anywhere else, and expand store count only where demand holds near 40 orders per store-night on paid delivery.", s_cell),
                 ]
             ],
             colWidths=[W / 3.0] * 3,
@@ -485,7 +471,7 @@ def build_pdf(out_path: Path) -> Path:
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.5, BORDER),
                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 5.5),
+                    ("PADDING", (0, 0), (-1, -1), 6.0),
                 ]
             )
         )
@@ -493,37 +479,35 @@ def build_pdf(out_path: Path) -> Path:
         story.append(Spacer(1, 5))
         story.append(
             Paragraph(
-                "<font color='#64748B'><i>Scope caveats: Night store overhead is stated flat per night without hourly labor splits, corporate overhead and acquisition marketing lie outside this operational extract, and longer-term retention requires tracking beyond eight weeks.</i></font>",
+                "<font color='#64748B'><i>Notes on data coverage: Store night costs arrive as a flat ₹2,300 nightly rate without hourly staff breakdowns, corporate marketing costs sit outside this operational feed, and eight weeks post-launch cannot verify multi-quarter habit retention.</i></font>",
                 s_cell,
             )
         )
         story.append(PageBreak())
 
-        # ================= PAGE 2: DATA HYGIENE & ALL 12 ANSWERS =================
-        story.append(Paragraph("1. Data Cleanup Notes", s_h2))
+        # ================= PAGE 2: DATA HYGIENE & 12 QUESTIONS =================
+        story.append(Paragraph("1. Preparing and Checking the 16-Week Order Logs", s_h2))
         story.append(
             Paragraph(
-                _rich(
-                    f"Across {audit['raw_rows']:,} raw records spanning August 3 to November 22, 2026, three recording traps would skew business metrics if left untreated. "
-                    "Legacy point-of-sale logs recorded 102,224 rows in UTC (`Z`) while app orders used local IST; shifting those POS timestamps by +05:30 aligned the `04:00–06:00 IST` store-closure window across both systems. "
-                    "We also identified 13 city spelling variants, 3,702 duplicate rows (zero conflicting monetary values), and a six-hour timestamp offset on every `-R` refund adjustment that pushed 2,946 evening refunds into midnight hours until matched 1:1 by parent `order_id`."
-                ),
+                f"Before measuring margins or experiment lift across the {audit['raw_rows']:,} raw records (August 3 to November 22, 2026), we reconciled three logging quirks in the operational export. "
+                "Legacy POS registers saved 102,224 timestamps in UTC while mobile app checkouts recorded local IST; shifting POS records forward by +05:30 aligned the 04:00–06:00 IST maintenance window cleanly across both systems. "
+                "We also standardized 13 city spelling variations, removed 3,702 duplicate rows (none with conflicting rupee amounts), excluded internal test and cancelled rows, and matched every delayed refund adjustment back to its parent order so evening refunds logged six hours late stayed attributed to the day shift.",
                 s_body,
             )
         )
         audit_tbl = Table(
             [
                 [
-                    Paragraph("Cleanup Step", s_cell_hdr),
+                    Paragraph("Cleanup Stage", s_cell_hdr),
                     Paragraph("Row Count", s_num_hdr),
-                    Paragraph("What We Found &amp; How It Was Handled", s_cell_hdr),
+                    Paragraph("Audit Finding &amp; Resolution", s_cell_hdr),
                 ],
-                [Paragraph("Raw Order Rows", s_cell), Paragraph(f"{audit['raw_rows']:,}", s_num), Paragraph(_rich("102,224 UTC (`legacy_pos`) + 238,025 local IST (`app`); city labels unified across 13 variants."), s_cell)],
-                [Paragraph("Duplicates Removed (Q10)", s_cell), Paragraph(f"-{audit['duplicate_rows_removed']:,}", s_num), Paragraph(f"{audit['exact_duplicate_rows']:,} exact repeats + {audit['normalized_equivalent_duplicate_rows']:,} formatting/timezone-equivalent duplicates; zero conflicting figures.", s_cell)],
-                [Paragraph("Internal QA Test Rows", s_cell), Paragraph(f"-{audit['unique_test_orders_removed']:,}", s_num), Paragraph(_rich("Synthetic QA entries flagged `is_test = True` excluded from commercial numbers."), s_cell)],
-                [Paragraph("Cancelled Orders", s_cell), Paragraph(f"-{audit['cancelled_orders_excluded']:,}", s_num), Paragraph("Excluded from delivered KPIs; retained separately for service diagnostics (4.10% night vs 2.49% day).", s_cell)],
-                [Paragraph("Refund Adjustments Linked", s_cell), Paragraph(f"{audit['refund_rows_linked']:,}", s_num), Paragraph(_rich("Joined 1:1 back to parent `order_id` so each refund inherits its underlying delivery daypart."), s_cell)],
-                [Paragraph("<b>Delivered Orders (Q1)</b>", s_cell), Paragraph(f"<b>{audit['cleaned_delivered_orders_16w']:,}</b>", s_num), Paragraph(f"<b>{audit['cleaned_delivered_orders_pre_launch']:,}</b> pre-launch + <b>{audit['cleaned_delivered_orders_post_launch']:,}</b> post-launch (29,343 Night / 144,383 Day).", s_cell)],
+                [Paragraph("Raw Export Rows", s_cell), Paragraph(f"{audit['raw_rows']:,}", s_num), Paragraph(_rich("102,224 UTC POS logs (`legacy_pos`) + 238,025 local IST app rows; 13 city spellings unified."), s_cell)],
+                [Paragraph("Duplicate Rows Removed (Q10)", s_cell), Paragraph(f"-{audit['duplicate_rows_removed']:,}", s_num), Paragraph(f"{audit['exact_duplicate_rows']:,} exact repeats + {audit['normalized_equivalent_duplicate_rows']:,} formatting/timezone duplicates; zero conflicting figures.", s_cell)],
+                [Paragraph("QA Test Orders Excluded", s_cell), Paragraph(f"-{audit['unique_test_orders_removed']:,}", s_num), Paragraph("Internal test entries dropped before commercial calculations.", s_cell)],
+                [Paragraph("Cancelled Orders Separated", s_cell), Paragraph(f"-{audit['cancelled_orders_excluded']:,}", s_num), Paragraph("Set aside from delivered KPIs; tracked for service rate checks (4.10% night vs 2.49% day).", s_cell)],
+                [Paragraph("Refund Records Re-Linked", s_cell), Paragraph(f"{audit['refund_rows_linked']:,}", s_num), Paragraph(_rich("Matched 1:1 back to parent `order_id` to eliminate the +6h cross-midnight spillover."), s_cell)],
+                [Paragraph("<b>Final Delivered Population (Q1)</b>", s_cell), Paragraph(f"<b>{audit['cleaned_delivered_orders_16w']:,}</b>", s_num), Paragraph(f"<b>{audit['cleaned_delivered_orders_pre_launch']:,}</b> pre-launch + <b>{audit['cleaned_delivered_orders_post_launch']:,}</b> post-launch (29,343 Night / 144,383 Day).", s_cell)],
             ],
             colWidths=[W * 0.25, W * 0.12, W * 0.63],
         )
@@ -535,20 +519,20 @@ def build_pdf(out_path: Path) -> Path:
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 4),
+                    ("PADDING", (0, 0), (-1, -1), 4.2),
                 ]
             )
         )
         story.append(audit_tbl)
-        story.append(Spacer(1, 5))
+        story.append(Spacer(1, 6))
 
-        story.append(Paragraph("2. Summary of the 12 Core Business Questions", s_h2))
+        story.append(Paragraph("2. Complete Answers to All 12 Core Questions", s_h2))
         q_rows = [
             [
                 Paragraph("#", s_cell_hdr),
-                Paragraph("Business Question", s_cell_hdr),
+                Paragraph("Question", s_cell_hdr),
                 Paragraph("Verified Result", s_cell_hdr),
-                Paragraph("SQL Reference", s_cell_hdr),
+                Paragraph("SQL Source", s_cell_hdr),
             ]
         ]
         for a in answers:
@@ -570,7 +554,7 @@ def build_pdf(out_path: Path) -> Path:
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 3.6),
+                    ("PADDING", (0, 0), (-1, -1), 3.7),
                 ]
             )
         )
@@ -578,10 +562,10 @@ def build_pdf(out_path: Path) -> Path:
         story.append(PageBreak())
 
         # ================= PAGE 3: UNIT ECONOMICS & CITY PERFORMANCE =================
-        story.append(Paragraph("3. Night vs. Day Economics &amp; City Performance (Q6, Q7, Q2)", s_h2))
+        story.append(Paragraph("3. Night vs. Day Economics Across Cities (Q6, Q7, Q2)", s_h2))
         story.append(
             Paragraph(
-                "Under the supplied cost sheet, primary Net Revenue equals 22% of (Net GMV minus Discounts) plus collected delivery fees, less hourly rider pay (₹58 during 00:00–03:59 IST vs ₹34.81 daytime average), ₹7 packaging per basket, and ₹2,300 per night across all 16 night-enabled dark stores (896 store-nights = ₹2,060,800; every store-night saw active orders). A tighter sensitivity deducting 100% of refunds as unrecovered goods shrinkage puts night margin at -₹34.44 per order.",
+                "Using the supplied cost parameters, Net Revenue captures Zippto's 22% take rate on Net GMV less discounts plus collected delivery fees. From there we deduct hourly rider pay (₹58.00 overnight vs ₹34.81 daytime average), ₹7.00 per order in packaging, and ₹2,300 per store-night across all 16 night-enabled stores (896 store-nights = ₹2,060,800; zero store-nights had zero orders). Under the stricter spoilage sensitivity where 100% of refunded merchandise value is absorbed, night contribution widens to -₹34.44 per order.",
                 s_body,
             )
         )
@@ -602,11 +586,11 @@ def build_pdf(out_path: Path) -> Path:
                 [Paragraph("Refunded GMV (Parent-Linked)", s_cell), Paragraph(_fmt_inr(-night_r["refunded_gmv"]), s_num), Paragraph(f"{_fmt_inr(-night_r['refunded_gmv']/int(night_r['delivered_orders']))} (2.72%)", s_num), Paragraph(_fmt_inr(-day_r["refunded_gmv"]), s_num), Paragraph(f"{_fmt_inr(-day_r['refunded_gmv']/int(day_r['delivered_orders']))} (1.81%)", s_num)],
                 [Paragraph("Discounts &amp; Promos", s_cell), Paragraph(_fmt_inr(-night_r["discount"]), s_num), Paragraph(_fmt_inr(-night_r["discount"] / int(night_r["delivered_orders"])), s_num), Paragraph(_fmt_inr(-day_r["discount"]), s_num), Paragraph(_fmt_inr(-day_r["discount"] / int(day_r["delivered_orders"])), s_num)],
                 [Paragraph("Delivery Fees Collected", s_cell), Paragraph(_fmt_inr(night_r["delivery_fee"]), s_num), Paragraph(_fmt_inr(night_r["delivery_fee"] / int(night_r["delivered_orders"])), s_num), Paragraph(_fmt_inr(day_r["delivery_fee"]), s_num), Paragraph(_fmt_inr(day_r["delivery_fee"] / int(day_r["delivered_orders"])), s_num)],
-                [Paragraph("<b>Net Revenue (Primary Basis)</b>", s_cell), Paragraph(f"<b>{_fmt_inr(night_r['net_revenue_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(night_r['net_revenue_a']/int(night_r['delivered_orders']))}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['net_revenue_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['net_revenue_a']/int(day_r['delivered_orders']))}</b>", s_num)],
+                [Paragraph("<b>Net Revenue (Primary)</b>", s_cell), Paragraph(f"<b>{_fmt_inr(night_r['net_revenue_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(night_r['net_revenue_a']/int(night_r['delivered_orders']))}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['net_revenue_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['net_revenue_a']/int(day_r['delivered_orders']))}</b>", s_num)],
                 [Paragraph("Rider Payout + Packaging (₹7)", s_cell), Paragraph(_fmt_inr(-(night_r["rider_cost_inr"] + night_r["packaging_cost_inr"])), s_num), Paragraph("-₹65.00", s_num), Paragraph(_fmt_inr(-(day_r["rider_cost_inr"] + day_r["packaging_cost_inr"])), s_num), Paragraph(_fmt_inr(-(day_r["rider_cost_inr"] + day_r["packaging_cost_inr"]) / int(day_r["delivered_orders"])), s_num)],
-                [Paragraph("Fixed Night Store Cost (896 Nights)", s_cell), Paragraph(_fmt_inr(-night_r["night_store_cost_inr"]), s_num), Paragraph(_fmt_inr(-night_r["night_store_cost_inr"] / int(night_r["delivered_orders"])), s_num), Paragraph("₹0.00", s_num), Paragraph("₹0.00", s_num)],
+                [Paragraph("Fixed Night Store Rent (896 Nights)", s_cell), Paragraph(_fmt_inr(-night_r["night_store_cost_inr"]), s_num), Paragraph(_fmt_inr(-night_r["night_store_cost_inr"] / int(night_r["delivered_orders"])), s_num), Paragraph("₹0.00", s_num), Paragraph("₹0.00", s_num)],
                 [Paragraph("<b>Contribution Margin (Primary)</b>", s_cell), Paragraph(f"<b>{_fmt_inr(night_r['contribution_margin_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(night_r['cm_per_order_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['contribution_margin_a'])}</b>", s_num), Paragraph(f"<b>{_fmt_inr(day_r['cm_per_order_a'])}</b>", s_num)],
-                [Paragraph("<i>Sensitivity: Full Refund Loss (Method B)</i>", s_cell), Paragraph(f"<i>{_fmt_inr(night_r['contribution_margin_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(night_r['cm_per_order_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(day_r['contribution_margin_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(day_r['cm_per_order_b'])}</i>", s_num)],
+                [Paragraph("<i>Full Refund Spoilage Sensitivity</i>", s_cell), Paragraph(f"<i>{_fmt_inr(night_r['contribution_margin_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(night_r['cm_per_order_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(day_r['contribution_margin_b'])}</i>", s_num), Paragraph(f"<i>{_fmt_inr(day_r['cm_per_order_b'])}</i>", s_num)],
             ],
             colWidths=[W * 0.34, W * 0.17, W * 0.16, W * 0.17, W * 0.16],
         )
@@ -618,7 +602,7 @@ def build_pdf(out_path: Path) -> Path:
                     ("ROWBACKGROUNDS", (0, 1), (-1, 8), [WHITE, PAPER]),
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
-                    ("PADDING", (0, 0), (-1, -1), 3.6),
+                    ("PADDING", (0, 0), (-1, -1), 3.7),
                 ]
             )
         )
@@ -660,50 +644,50 @@ def build_pdf(out_path: Path) -> Path:
                     ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, PAPER]),
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
-                    ("PADDING", (0, 0), (-1, -1), 3.6),
+                    ("PADDING", (0, 0), (-1, -1), 3.7),
                 ]
             )
         )
         story.append(c_tbl)
-        story.append(Spacer(1, 4))
+        story.append(Spacer(1, 5))
         story.append(
             Paragraph(
-                "Night demand concentrates early: 71.9% of orders arrive between 00:00 and 01:59 IST (00:00 takes 41.9%, 01:00 takes 30.0%, 02:00 drops to 18.1%, and 03:00 accounts for just 10.1%). On-time SLA holds at 80.31% against a 15-minute night promise (vs 66.58% on a 10-minute daytime promise), though cancellation (4.10%) and refund rates (2.72%) run higher than day benchmarks.",
+                "Late-night ordering peaks early: 71.9% of night orders come in between 00:00 and 01:59 IST (41.9% in the midnight hour and 30.0% between 01:00 and 01:59), dropping off to 18.1% at 02:00 and just 10.1% in the final hour before 04:00. Night on-time delivery hits 80.31% against a 15-minute promise (versus 66.58% against 10 minutes during the day), though cancellations (4.10%) and refunds (2.72%) run meaningfully higher overnight.",
                 s_body,
             )
         )
         story.append(PageBreak())
 
-        # ================= PAGE 4: EXPERIMENT, COHORTS, SCENARIOS & CAVEATS =================
-        story.append(Paragraph("4. Free-Delivery Experiment, Customer Cohorts &amp; Scenarios (Q12 &amp; Q8)", s_h2))
+        # ================= PAGE 4: EXPERIMENT, COHORTS & SCENARIOS =================
+        story.append(Paragraph("4. Free-Delivery Test &amp; Alternative Operating Plans (Q12 &amp; Q8)", s_h2))
         story.append(Image(str(chart2_path), width=W, height=W * (2.55 / 9.2)))
         story.append(Spacer(1, 5))
 
         exp_tbl = Table(
             [
                 [
-                    Paragraph("Experiment Outcome (42,000 Assigned Users)", s_cell_hdr),
+                    Paragraph("Experiment Readout (42,000 Assigned Users)", s_cell_hdr),
                     Paragraph(f"Control (₹25 Fee, N={int(ctrl_r['assigned_users']):,})", s_cell_hdr),
                     Paragraph(f"Free Delivery (₹0 Fee, N={int(free_r['assigned_users']):,})", s_cell_hdr),
-                    Paragraph("Difference &amp; Business Reading", s_cell_hdr),
+                    Paragraph("Measured Difference", s_cell_hdr),
                 ],
                 [
-                    Paragraph("<b>Night Orders / User (Primary ITT)</b>", s_cell),
+                    Paragraph("<b>Night Orders / Assigned User (ITT)</b>", s_cell),
                     Paragraph(f"{ctrl_r['night_orders_per_user']:.4f} ({int(ctrl_r['total_night_orders']):,} orders)", s_cell),
                     Paragraph(f"{free_r['night_orders_per_user']:.4f} ({int(free_r['total_night_orders']):,} orders)", s_cell),
                     Paragraph("<b>+0.0966 (+14.85%)</b>, 95% CI [0.067, 0.126], p = 1.66e-10", s_cell),
                 ],
                 [
-                    Paragraph("Night Buyer Trial Rate (≥ 1 Order)", s_cell),
+                    Paragraph("Share Placing ≥ 1 Night Order", s_cell),
                     Paragraph(f"{ctrl_r['conversion_rate_pct']:.2f}% ({int(ctrl_r['night_buyers']):,} buyers)", s_cell),
                     Paragraph(f"{free_r['conversion_rate_pct']:.2f}% ({int(free_r['night_buyers']):,} buyers)", s_cell),
-                    Paragraph("+0.35 pp (p = 0.376) — lift came from repeat buyers, not new users", s_cell),
+                    Paragraph("+0.35 pp (p = 0.376) — driven by repeat buyers, not new conversion", s_cell),
                 ],
                 [
-                    Paragraph("Pre-Launch Check &amp; Day Spillover", s_cell),
+                    Paragraph("Pre-Launch Balance &amp; Day Halo", s_cell),
                     Paragraph(f"Pre: {ctrl_r['pre_launch_orders_per_user']:.4f} | Day: {ctrl_r['post_day_orders_per_user']:.4f}", s_cell),
                     Paragraph(f"Pre: {free_r['pre_launch_orders_per_user']:.4f} | Day: {free_r['post_day_orders_per_user']:.4f}", s_cell),
-                    Paragraph("Pre-balance p = 0.826 (clean split); Day spillover p = 0.275 (no halo)", s_cell),
+                    Paragraph("Pre-balance p = 0.826 (even split); Day halo p = 0.275 (none)", s_cell),
                 ],
                 [
                     Paragraph("<b>Total Variable Contribution Margin</b>", s_cell),
@@ -721,16 +705,23 @@ def build_pdf(out_path: Path) -> Path:
                     ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, PAPER]),
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
-                    ("PADDING", (0, 0), (-1, -1), 3.6),
+                    ("PADDING", (0, 0), (-1, -1), 3.7),
                 ]
             )
         )
         story.append(exp_tbl)
         story.append(Spacer(1, 5))
 
+        scenario_labels = [
+            "Observed 8-Week Baseline",
+            "End Free Delivery Across All 4 Cities",
+            "Focus Bengaluru & Mumbai (3 Hubs Each, Paid ₹25 Fee)",
+            "Optimistic: 2 Hubs/City + ₹29 Fee + 10% Higher Basket",
+            "Downside: +15% Rider Pay, -10% Volume (Waiver Kept)",
+        ]
         s_rows = [
             [
-                Paragraph("Scenario Sensitivity (Hypothetical Assumptions)", s_cell_hdr),
+                Paragraph("Operating Plan Scenario (Hypothetical Assumptions)", s_cell_hdr),
                 Paragraph("Cities", s_cell_hdr),
                 Paragraph("Orders (8W)", s_num_hdr),
                 Paragraph("8W CM (₹)", s_num_hdr),
@@ -738,11 +729,12 @@ def build_pdf(out_path: Path) -> Path:
                 Paragraph("BEP Ord/N", s_num_hdr),
             ]
         ]
-        for r in presets.itertuples():
+        for idx, r in enumerate(presets.itertuples()):
             c_lbl = "All 4 Cities" if "Gurugram" in str(r.cities) else "BEN + MUM"
+            lbl = scenario_labels[idx] if idx < len(scenario_labels) else str(r.scenario_name)
             s_rows.append(
                 [
-                    Paragraph(_rich(str(r.scenario_name)), s_cell),
+                    Paragraph(lbl, s_cell),
                     Paragraph(c_lbl, s_cell),
                     Paragraph(f"{r.projected_orders_8w:,.0f}", s_num),
                     Paragraph(f"<b>{_fmt_inr(r.projected_cm_8w, 0)}</b>", s_num),
@@ -758,23 +750,23 @@ def build_pdf(out_path: Path) -> Path:
                     ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, PAPER]),
                     ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
                     ("INNERGRID", (0, 0), (-1, -1), 0.4, HAIRLINE),
-                    ("PADDING", (0, 0), (-1, -1), 3.6),
+                    ("PADDING", (0, 0), (-1, -1), 3.7),
                 ]
             )
         )
         story.append(s_tbl)
         story.append(Spacer(1, 6))
 
-        story.append(Paragraph("5. Customer Behaviour &amp; Analytical Scope Limits", s_h2))
+        story.append(Paragraph("5. Repeat Behaviour &amp; What Remains Unproven", s_h2))
         story.append(
             Paragraph(
-                "Roughly one in five active users (8,968 of 42,000, or 21.35%) tried night delivery, and 7,687 ordered twice or more (<b>85.72%</b> repeat rate), with the top quintile contributing 40.3% of night GMV. Outside the midnight window, however, night shoppers behave almost identically to day-only shoppers (averaging 3.439 daytime orders vs 3.437), confirming that late-night service captures a dedicated sub-segment rather than broadening daytime spend.",
+                "Roughly one user in five (8,968 of 42,000, or 21.35%) tried midnight delivery over the eight-week launch window, and 7,687 ordered twice or more (<b>85.72%</b> repeat rate), with the top fifth of buyers generating 40.3% of night GMV. Outside those hours, however, midnight buyers place daytime orders at the same pace as day-only shoppers (3.439 vs 3.437 orders), suggesting a distinct late-night niche rather than broader cross-day habit building.",
                 s_body,
             )
         )
         story.append(
             Paragraph(
-                "Three limitations apply when generalizing these projections. First, the fixed dark-store rate (₹2,300/store-night) lacks hourly labor splits, so savings from shortening operating hours after 02:00 IST must be tested locally. Second, corporate overhead, customer acquisition spend, and item-level margin mix sit outside this operational dataset. Finally, customer response to delivery fees above ₹25 has not been price-tested in a randomized cell.",
+                "A few gaps remain outside the operational files. Because dark-store rent (₹2,300/store-night) is billed flat without hourly staffing splits, exact cost savings from shutting stores after 02:00 IST need on-ground validation. Corporate overhead, marketing acquisition spend, and item-level margin mix are not part of this extract, and customer elasticity above a ₹25 delivery fee has not yet been live-tested.",
                 s_body,
             )
         )
