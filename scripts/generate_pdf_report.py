@@ -373,12 +373,13 @@ def build_pdf(out_path: Path) -> Path:
         W = A4[0] - 30 * mm
         story = []
 
-        # ================= PAGE 1: EXECUTIVE NOTE =================
-        # Clean Report + Topic Name header only (no irrelevant metadata clutter)
+        # ================= PAGE 1: 1-PAGE CFO MEMO INSIDE REPORT =================
+        # Clean Report + Topic Name header only
         story.append(Paragraph("NIGHTOWL INTELLIGENCE  ·  REPORT", s_report_tag))
         story.append(Spacer(1, 2))
         story.append(Paragraph("Should Zippto Continue Midnight-to-4 AM Delivery?", s_topic))
-        story.append(HRFlowable(width="100%", thickness=1.2, color=NAVY, spaceAfter=9))
+        story.append(HRFlowable(width="100%", thickness=1.2, color=NAVY, spaceAfter=6))
+        story.append(Paragraph("CFO Memo", ParagraphStyle("CfoMemoH", parent=s_h2, fontSize=11.0, spaceBefore=0, spaceAfter=4)))
 
         verdict = Table(
             [

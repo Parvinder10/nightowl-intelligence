@@ -2,11 +2,11 @@
 
 ## Should Zippto Continue Midnight-to-4 AM Delivery?
 
-*(Visual PDF edition with charts: [NightOwl_Intelligence_CFO_Report.pdf](NightOwl_Intelligence_CFO_Report.pdf))*
+*(Visual PDF edition with CFO Memo & charts: [NightOwl_Intelligence_CFO_Report.pdf](NightOwl_Intelligence_CFO_Report.pdf))*
 
 ---
 
-## Executive Summary
+## CFO Memo
 
 Zippto's midnight-to-4 AM service generates `16.89%` of post-launch order volume and currently loses **`-₹24.36` per order (`-₹714,893.05` total over eight weeks)** under standard cost-sheet accounting (`-₹34.44/order`, or `-₹1,010,511.71`, if all refunded goods are treated as unrecovered spoilage). Daytime orders over the same eight weeks contribute **`+₹94.88` per order (`+₹13,699,481.55`)**.
 
