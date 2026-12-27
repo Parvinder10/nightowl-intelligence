@@ -102,7 +102,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 y=stages,
                 x=counts,
                 textinfo="value+percent initial",
-                marker=dict(color=["#111827", "#374151", "#4B5563", "#6B7280", "#9CA3AF"]),
+                marker=dict(color=[PALETTE["cyan"], PALETTE["violet"], PALETTE["amber"], PALETTE["violet"], PALETTE["green"]]),
             )
         )
         apply_plotly_theme(fig_fun, height=370)
@@ -130,15 +130,15 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
         fig_tz = go.Figure()
         fig_tz.add_trace(
-            go.Scatter(x=hrs, y=[app_hr.get(h, 0.0) for h in hrs], mode="lines+markers", name="app (Native IST)", line=dict(color="#111827", width=2.5))
+            go.Scatter(x=hrs, y=[app_hr.get(h, 0.0) for h in hrs], mode="lines+markers", name="app (Native IST)", line=dict(color=PALETTE["cyan"], width=2.5))
         )
         fig_tz.add_trace(
-            go.Scatter(x=hrs, y=[pos_ist_hr.get(h, 0.0) for h in hrs], mode="lines", name="legacy_pos (Converted +05:30 IST)", line=dict(color="#4B5563", width=2.2, dash="dot"))
+            go.Scatter(x=hrs, y=[pos_ist_hr.get(h, 0.0) for h in hrs], mode="lines", name="legacy_pos (Converted +05:30 IST)", line=dict(color=PALETTE["green"], width=2, dash="dot"))
         )
         fig_tz.add_trace(
-            go.Scatter(x=hrs, y=[pos_raw_hr.get(h, 0.0) for h in hrs], mode="lines", name="legacy_pos (Unconverted UTC — Misaligned)", line=dict(color="#9CA3AF", width=1.8, dash="dash"))
+            go.Scatter(x=hrs, y=[pos_raw_hr.get(h, 0.0) for h in hrs], mode="lines", name="legacy_pos (Unconverted UTC — Misaligned)", line=dict(color=PALETTE["red"], width=1.8, dash="dash"))
         )
-        fig_tz.add_vrect(x0=3.7, x1=5.3, fillcolor="rgba(107,114,128,0.14)", line_width=0, annotation_text="04-06 IST Closed")
+        fig_tz.add_vrect(x0=3.7, x1=5.3, fillcolor="rgba(245,158,11,0.12)", line_width=0, annotation_text="04-06 IST Closed")
         apply_plotly_theme(fig_tz, height=370)
         fig_tz.update_xaxes(title_text="Hour of Day (00–23)", dtick=2)
         fig_tz.update_yaxes(title_text="Share of Orders (%)")

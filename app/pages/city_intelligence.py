@@ -104,7 +104,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 y=y_be,
                 mode="lines",
                 name="Break-Even Curve (Orders x VarCM = ₹2,300)",
-                line=dict(color="#111827", dash="dash", width=2),
+                line=dict(color="#F8FAFC", dash="dash", width=2),
             )
         )
         fig_q.add_trace(
@@ -117,8 +117,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 name="Actual Blended Night Ops",
                 marker=dict(
                     size=np.sqrt(city_night["delivered_orders"]) * 0.35,
-                    color=["#1F2937" if c in ("Bengaluru", "Mumbai") else "#9CA3AF" for c in city_night["city"]],
-                    line=dict(width=1.5, color="#111827"),
+                    color=[PALETTE["green"] if c in ("Bengaluru", "Mumbai") else PALETTE["red"] for c in city_night["city"]],
+                    line=dict(width=1.5, color="#F8FAFC"),
                 ),
                 hovertemplate="%{text}<br>Density: %{x:.1f} ord/store-night<br>Var CM: ₹%{y:.2f}/ord<extra></extra>",
             )
@@ -132,7 +132,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 text=[f"{c} (No Subsidy)" for c in city_night["city"]],
                 textposition="bottom center",
                 name="Est. Without Free-Delivery Subsidy",
-                marker=dict(size=10, symbol="diamond", color="#4B5563"),
+                marker=dict(size=10, symbol="diamond", color=PALETTE["cyan"]),
             )
         )
         apply_plotly_theme(fig_q, height=400)
@@ -152,10 +152,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
         fig_hr = go.Figure()
         for city, color in [
-            ("Bengaluru", "#111827"),
-            ("Mumbai", "#4B5563"),
-            ("Gurugram", "#9CA3AF"),
-            ("Hyderabad", "#D1D5DB"),
+            ("Bengaluru", PALETTE["green"]),
+            ("Mumbai", PALETTE["cyan"]),
+            ("Gurugram", PALETTE["amber"]),
+            ("Hyderabad", PALETTE["red"]),
         ]:
             sub = ch_df.loc[ch_df["city"] == city]
             fig_hr.add_trace(

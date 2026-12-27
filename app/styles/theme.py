@@ -1,4 +1,4 @@
-"""Design system: clean Grey & White executive SaaS theme, typography, and Plotly chart styling."""
+"""Design system: vibrant NightOwl midnight navy palette, interactive hover states, and Plotly styling."""
 
 from __future__ import annotations
 
@@ -6,35 +6,32 @@ import plotly.graph_objects as go
 import streamlit as st
 
 PALETTE = {
-    "bg_primary": "#FFFFFF",
-    "bg_surface": "#F9FAFB",
-    "bg_card": "#FFFFFF",
-    "bg_card_alt": "#F3F4F6",
-    "border": "#E5E7EB",
-    "border_strong": "#9CA3AF",
-    "text_primary": "#111827",
-    "text_secondary": "#4B5563",
-    "text_muted": "#6B7280",
-    # Monochrome charcoal/slate accents mapped to existing chart keys for clean consistency
-    "violet": "#1F2937",
-    "violet_soft": "#F3F4F6",
-    "cyan": "#6B7280",
-    "cyan_soft": "#F9FAFB",
-    "green": "#374151",
-    "green_soft": "#F3F4F6",
-    "red": "#6B7280",
-    "red_soft": "#F3F4F6",
-    "amber": "#4B5563",
-    "amber_soft": "#F3F4F6",
-    # Semantic financial indicator tones (restrained light-mode safe grey/slate/muted status)
-    "pos": "#1F2937",
-    "neg": "#991B1B",
-    "warn": "#4B5563",
+    "bg_primary": "#070B14",
+    "bg_surface": "#0E1629",
+    "bg_card": "#131D35",
+    "bg_card_alt": "#182542",
+    "border": "rgba(148, 163, 184, 0.18)",
+    "border_strong": "rgba(139, 92, 246, 0.48)",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#CBD5E1",
+    "text_muted": "#94A3B8",
+    # Signature NightOwl Nocturnal Accents
+    "violet": "#8B5CF6",
+    "violet_soft": "rgba(139, 92, 246, 0.18)",
+    "cyan": "#06B6D4",
+    "cyan_soft": "rgba(6, 182, 212, 0.16)",
+    "green": "#10B981",
+    "green_soft": "rgba(16, 185, 129, 0.16)",
+    "red": "#F43F5E",
+    "red_soft": "rgba(244, 63, 94, 0.16)",
+    "amber": "#F59E0B",
+    "amber_soft": "rgba(245, 158, 11, 0.16)",
+    "indigo": "#6366F1",
 }
 
 
 def inject_global_styles() -> None:
-    """Apply crisp Grey & White enterprise SaaS CSS while preserving mobile sidebar controls."""
+    """Apply rich, interactive NightOwl midnight CSS while preserving responsive sidebar controls."""
     st.markdown(
         """
         <style>
@@ -42,61 +39,61 @@ def inject_global_styles() -> None:
 
         html, body, [class*="css"] {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            color: #111827;
+            color: #F8FAFC;
         }
 
         .stApp {
-            background: linear-gradient(180deg, #F9FAFB 0%, #FFFFFF 22%, #FFFFFF 100%);
+            background: radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.15), transparent 40%),
+                        radial-gradient(circle at 86% 6%, rgba(6, 182, 212, 0.12), transparent 36%),
+                        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.05), transparent 42%),
+                        #070B14;
         }
 
-        /* Minimal chrome while keeping sidebar toggle cleanly accessible */
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
         [data-testid="stToolbar"] {right: 1rem;}
         header[data-testid="stHeader"] {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid #E5E7EB;
+            background: rgba(7, 11, 20, 0.72);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.18);
         }
 
         section[data-testid="stSidebar"] {
-            background: #F3F4F6;
-            border-right: 1px solid #D1D5DB;
-        }
-        section[data-testid="stSidebar"] * {
-            color: #111827;
+            background: linear-gradient(180deg, #0B1222 0%, #070B15 100%);
+            border-right: 1px solid rgba(139, 92, 246, 0.22);
         }
         section[data-testid="stSidebar"] .stCaption,
         section[data-testid="stSidebar"] small {
-            color: #4B5563 !important;
+            color: #94A3B8 !important;
         }
 
-        /* Clean grey multiselect pills */
+        /* NightOwl violet-tinted multiselect chips */
         [data-baseweb="tag"] {
-            background-color: #E5E7EB !important;
-            color: #111827 !important;
-            border: 1px solid #D1D5DB !important;
-            border-radius: 6px !important;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(6, 182, 212, 0.18)) !important;
+            color: #F5F3FF !important;
+            border: 1px solid rgba(139, 92, 246, 0.45) !important;
+            border-radius: 7px !important;
         }
         [data-baseweb="tag"] span {
-            color: #111827 !important;
+            color: #F5F3FF !important;
         }
 
-        /* Clean grey secondary/primary buttons */
+        /* Interactive glowing buttons */
         .stButton > button,
         .stDownloadButton > button {
-            background-color: #FFFFFF;
-            color: #111827;
-            border: 1px solid #D1D5DB;
-            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(19, 29, 53, 0.96), rgba(14, 22, 41, 0.96));
+            color: #F8FAFC;
+            border: 1px solid rgba(139, 92, 246, 0.36);
+            border-radius: 9px;
             font-weight: 500;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
         }
         .stButton > button:hover,
         .stDownloadButton > button:hover {
-            background-color: #F3F4F6;
-            border-color: #6B7280;
-            color: #111827;
+            transform: translateY(-1px);
+            border-color: #22D3EE;
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
+            color: #FFFFFF;
         }
 
         .stMainBlockContainer,
@@ -111,11 +108,11 @@ def inject_global_styles() -> None:
         }
 
         .no-brand-box {
-            padding: 0.9rem 1rem;
-            border-radius: 12px;
-            background: #FFFFFF;
-            border: 1px solid #D1D5DB;
-            box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+            padding: 0.92rem 1rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(139,92,246,0.20), rgba(6,182,212,0.12));
+            border: 1px solid rgba(139, 92, 246, 0.38);
+            box-shadow: 0 6px 20px rgba(7, 11, 20, 0.45);
             margin-bottom: 1rem;
         }
         .no-brand-row {
@@ -128,15 +125,15 @@ def inject_global_styles() -> None:
             display: block;
         }
         .no-brand-title {
-            font-size: 0.98rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            letter-spacing: 0.05em;
-            color: #111827;
+            letter-spacing: 0.055em;
+            color: #F8FAFC;
             margin: 0;
         }
         .no-brand-sub {
-            font-size: 0.74rem;
-            color: #6B7280;
+            font-size: 0.75rem;
+            color: #CBD5E1;
             margin-top: 0.2rem;
         }
 
@@ -148,7 +145,7 @@ def inject_global_styles() -> None:
             gap: 1.1rem;
             padding-bottom: 1.05rem;
             margin-bottom: 1.25rem;
-            border-bottom: 1px solid #E5E7EB;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
         }
         .no-header-copy {
             flex: 1 1 360px;
@@ -164,18 +161,24 @@ def inject_global_styles() -> None:
             max-width: 100%;
             height: auto;
             display: block;
+            transition: transform 0.22s ease;
+        }
+        .no-hero-svg:hover {
+            transform: scale(1.015);
         }
         .no-page-title {
-            font-size: 1.72rem;
+            font-size: 1.74rem;
             font-weight: 700;
             letter-spacing: -0.025em;
-            color: #111827;
+            background: linear-gradient(90deg, #F8FAFC 0%, #E0E7FF 55%, #A5F3FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin: 0;
-            line-height: 1.2;
+            line-height: 1.22;
         }
         .no-page-sub {
             font-size: 0.92rem;
-            color: #4B5563;
+            color: #94A3B8;
             margin-top: 0.35rem;
             line-height: 1.45;
         }
@@ -188,60 +191,65 @@ def inject_global_styles() -> None:
         .no-badge {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
-            padding: 0.26rem 0.62rem;
+            padding: 0.27rem 0.65rem;
             border-radius: 999px;
-            background: #F3F4F6;
-            border: 1px solid #D1D5DB;
-            color: #374151;
+            background: rgba(19, 29, 53, 0.95);
+            border: 1px solid rgba(245, 158, 11, 0.38);
+            color: #FDE68A;
             white-space: nowrap;
         }
         .no-badge-violet {
-            border-color: #9CA3AF;
-            background: #F9FAFB;
-            color: #1F2937;
-            font-weight: 500;
+            border-color: rgba(139, 92, 246, 0.50);
+            background: rgba(139, 92, 246, 0.16);
+            color: #DDD6FE;
         }
         .no-badge-cyan {
-            border-color: #D1D5DB;
-            background: #FFFFFF;
-            color: #374151;
+            border-color: rgba(6, 182, 212, 0.48);
+            background: rgba(6, 182, 212, 0.14);
+            color: #A5F3FC;
         }
 
         .no-kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-            gap: 0.85rem;
+            gap: 0.9rem;
             margin-bottom: 1.25rem;
         }
         .no-kpi-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(20, 30, 56, 0.96) 0%, rgba(13, 20, 38, 0.96) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 14px;
             padding: 1rem 1.1rem;
-            box-shadow: 0 1px 4px rgba(17, 24, 39, 0.04);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
             position: relative;
             overflow: hidden;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .no-kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-color, #8B5CF6);
+            box-shadow: 0 12px 28px rgba(7, 11, 20, 0.46);
         }
         .no-kpi-card::before {
             content: "";
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 2.5px;
-            background: var(--accent-color, #374151);
+            background: var(--accent-color, #8B5CF6);
         }
         .no-kpi-label {
             font-size: 0.73rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #6B7280;
+            color: #94A3B8;
             margin-bottom: 0.38rem;
         }
         .no-kpi-value {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.46rem;
+            font-size: 1.48rem;
             font-weight: 700;
-            color: #111827;
+            color: #F8FAFC;
             line-height: 1.15;
             margin-bottom: 0.45rem;
         }
@@ -258,23 +266,26 @@ def inject_global_styles() -> None:
             font-weight: 600;
             padding: 0.16rem 0.5rem;
             border-radius: 6px;
-            border: 1px solid #E5E7EB;
         }
-        .no-delta-pos { background: #F3F4F6; color: #111827; border-color: #9CA3AF; }
-        .no-delta-neg { background: #F9FAFB; color: #991B1B; border-color: #D1D5DB; }
-        .no-delta-warn { background: #F3F4F6; color: #374151; border-color: #D1D5DB; }
-        .no-delta-neu { background: #F9FAFB; color: #4B5563; border-color: #E5E7EB; }
+        .no-delta-pos { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+        .no-delta-neg { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+        .no-delta-warn { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+        .no-delta-neu { background: rgba(6, 182, 212, 0.15); color: #67E8F9; }
         .no-kpi-sub {
             font-size: 0.74rem;
-            color: #6B7280;
+            color: #94A3B8;
         }
 
         .no-callout {
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 1.05rem 1.2rem;
             margin: 0.85rem 0 1.15rem 0;
-            border: 1px solid #E5E7EB;
-            background: #F9FAFB;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(19, 29, 53, 0.88);
+            transition: border-color 0.18s ease;
+        }
+        .no-callout:hover {
+            border-color: rgba(139, 92, 246, 0.38);
         }
         .no-callout-flex {
             display: flex;
@@ -293,26 +304,26 @@ def inject_global_styles() -> None:
             font-size: 0.96rem;
             font-weight: 700;
             margin-bottom: 0.35rem;
-            color: #111827;
+            color: #F8FAFC;
         }
         .no-callout-body {
             font-size: 0.88rem;
-            color: #374151;
+            color: #CBD5E1;
             line-height: 1.58;
         }
-        .no-tone-info { border-left: 3.5px solid #4B5563; background: #F9FAFB; }
-        .no-tone-violet { border-left: 3.5px solid #1F2937; background: #F9FAFB; }
-        .no-tone-warning { border-left: 3.5px solid #6B7280; background: #F3F4F6; }
-        .no-tone-positive { border-left: 3.5px solid #1F2937; background: #F9FAFB; }
-        .no-tone-negative { border-left: 3.5px solid #991B1B; background: #F9FAFB; }
+        .no-tone-info { border-left: 3.5px solid #06B6D4; }
+        .no-tone-violet { border-left: 3.5px solid #8B5CF6; background: linear-gradient(90deg, rgba(139,92,246,0.08), rgba(19,29,53,0.9)); }
+        .no-tone-warning { border-left: 3.5px solid #F59E0B; background: rgba(245, 158, 11, 0.06); }
+        .no-tone-positive { border-left: 3.5px solid #10B981; background: rgba(16, 185, 129, 0.06); }
+        .no-tone-negative { border-left: 3.5px solid #F43F5E; background: rgba(244, 63, 94, 0.06); }
 
         .no-section-title {
             display: flex;
             align-items: center;
             gap: 0.48rem;
-            font-size: 1.03rem;
+            font-size: 1.04rem;
             font-weight: 600;
-            color: #111827;
+            color: #F8FAFC;
             margin: 1.15rem 0 0.55rem 0;
             letter-spacing: -0.01em;
         }
@@ -323,13 +334,17 @@ def inject_global_styles() -> None:
         }
 
         .no-story-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 12px;
-            padding: 0.85rem 1rem 0.7rem 1rem;
-            margin: 0.4rem 0 1.1rem 0;
+            background: linear-gradient(135deg, rgba(17, 26, 48, 0.94) 0%, rgba(12, 18, 34, 0.96) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.24);
+            border-radius: 14px;
+            padding: 0.85rem 1rem 0.75rem 1rem;
+            margin: 0.4rem 0 1.15rem 0;
             text-align: center;
-            box-shadow: 0 1px 3px rgba(17, 24, 39, 0.03);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+            transition: border-color 0.2s ease;
+        }
+        .no-story-card:hover {
+            border-color: rgba(6, 182, 212, 0.42);
         }
         .no-story-svg {
             max-width: 100%;
@@ -337,8 +352,8 @@ def inject_global_styles() -> None:
             display: inline-block;
         }
         .no-story-cap {
-            font-size: 0.77rem;
-            color: #4B5563;
+            font-size: 0.78rem;
+            color: #CBD5E1;
             margin-top: 0.42rem;
             line-height: 1.4;
         }
@@ -353,14 +368,14 @@ def inject_global_styles() -> None:
             display: inline-block;
         }
         .no-vignette-cap {
-            font-size: 0.78rem;
-            color: #6B7280;
+            font-size: 0.79rem;
+            color: #94A3B8;
             margin-top: 0.45rem;
         }
 
         .stDataFrame {
-            border-radius: 10px;
-            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
             overflow: hidden;
         }
 
@@ -389,7 +404,7 @@ def inject_global_styles() -> None:
 
 
 def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 380) -> go.Figure:
-    """Apply crisp Grey & White analytical styling to Plotly figures."""
+    """Apply rich, eye-pleasing NightOwl midnight styling to interactive Plotly figures."""
     fig.update_layout(
         title=dict(
             text=title or "",
@@ -399,8 +414,8 @@ def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 3
         )
         if title
         else None,
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#F9FAFB",
+        paper_bgcolor="rgba(19, 29, 53, 0.56)",
+        plot_bgcolor="rgba(10, 15, 29, 0.48)",
         font=dict(family="Inter, sans-serif", size=12, color=PALETTE["text_secondary"]),
         height=height,
         margin=dict(l=52, r=28, t=54 if title else 42, b=52),
@@ -410,28 +425,28 @@ def apply_plotly_theme(fig: go.Figure, title: str | None = None, height: int = 3
             y=1.02,
             xanchor="left",
             x=0.0,
-            bgcolor="rgba(255, 255, 255, 0.92)",
-            bordercolor="#E5E7EB",
+            bgcolor="rgba(11, 16, 32, 0.78)",
+            bordercolor="rgba(148, 163, 184, 0.20)",
             borderwidth=1,
             font=dict(size=11, color=PALETTE["text_primary"]),
         ),
         hoverlabel=dict(
-            bgcolor="#FFFFFF",
-            bordercolor="#374151",
-            font=dict(family="JetBrains Mono, monospace", size=12, color="#111827"),
+            bgcolor="#0F172A",
+            bordercolor="#8B5CF6",
+            font=dict(family="JetBrains Mono, monospace", size=12, color="#F8FAFC"),
         ),
     )
     fig.update_xaxes(
         automargin=True,
-        gridcolor="#E5E7EB",
-        zerolinecolor="#D1D5DB",
+        gridcolor="rgba(148, 163, 184, 0.10)",
+        zerolinecolor="rgba(148, 163, 184, 0.22)",
         tickfont=dict(color=PALETTE["text_secondary"]),
         title_font=dict(color=PALETTE["text_primary"]),
     )
     fig.update_yaxes(
         automargin=True,
-        gridcolor="#E5E7EB",
-        zerolinecolor="#D1D5DB",
+        gridcolor="rgba(148, 163, 184, 0.10)",
+        zerolinecolor="rgba(148, 163, 184, 0.22)",
         tickfont=dict(color=PALETTE["text_secondary"]),
         title_font=dict(color=PALETTE["text_primary"]),
     )

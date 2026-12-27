@@ -102,7 +102,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=freq_df["night_orders_placed"],
                 y=freq_df["customer_count"],
                 name="Customers",
-                marker_color="#374151",
+                marker_color=PALETTE["violet"],
                 text=[f"{c:,}" for c in freq_df["customer_count"]],
                 textposition="outside",
             )
@@ -123,7 +123,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=x_labels,
                 y=y_labels,
                 text_auto=".1f",
-                color_continuous_scale="Greys",
+                color_continuous_scale="Purples",
                 aspect="auto",
             )
             apply_plotly_theme(fig_coh, height=360)

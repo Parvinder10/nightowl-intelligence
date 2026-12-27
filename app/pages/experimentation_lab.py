@@ -117,7 +117,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     f"₹{ue['control_var_cm_per_user_a']:.2f}",
                 ],
                 textposition="outside",
-                marker_color="#9CA3AF",
+                marker_color=PALETTE["cyan"],
             )
         )
         fig_comp.add_trace(
@@ -135,7 +135,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     f"₹{ue['free_delivery_var_cm_per_user_a']:.2f}",
                 ],
                 textposition="outside",
-                marker_color="#1F2937",
+                marker_color=PALETTE["violet"],
             )
         )
         apply_plotly_theme(fig_comp, height=390)
@@ -152,19 +152,19 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=seg_c["absolute_lift"],
                 y=seg_c["segment"],
                 mode="markers",
-                marker=dict(size=11, color="#1F2937"),
+                marker=dict(size=11, color=PALETTE["violet"]),
                 error_x=dict(
                     type="data",
                     symmetric=False,
                     array=(seg_c["ci_95_high"] - seg_c["absolute_lift"]).tolist(),
                     arrayminus=(seg_c["absolute_lift"] - seg_c["ci_95_low"]).tolist(),
-                    color="#6B7280",
+                    color=PALETTE["cyan"],
                     thickness=2,
                 ),
                 hovertemplate="%{y}<br>Abs Lift: +%{x:.4f} ord/user<extra></extra>",
             )
         )
-        fig_seg.add_vline(x=0, line_dash="dash", line_color="#9CA3AF")
+        fig_seg.add_vline(x=0, line_dash="dash", line_color=PALETTE["red"])
         apply_plotly_theme(fig_seg, height=370)
         fig_seg.update_xaxes(title_text="Absolute Lift in Night Orders / Assigned User (95% CI)")
         st.plotly_chart(fig_seg, use_container_width=True)

@@ -200,7 +200,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         sub_orders = orders.loc[orders["city"].isin(cities)] if cities else orders
         weekly = compute_weekly_trends(sub_orders)
         fig_wk = go.Figure()
-        for dp, color in [("Day", "#9CA3AF"), ("Night", "#1F2937")]:
+        for dp, color in [("Day", PALETTE["cyan"]), ("Night", PALETTE["violet"])]:
             dsub = weekly.loc[weekly["daypart"] == dp]
             fig_wk.add_trace(
                 go.Scatter(
@@ -216,7 +216,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         fig_wk.add_vline(
             x=8.5,
             line_dash="dash",
-            line_color="#4B5563",
+            line_color=PALETTE["amber"],
             annotation_text="Night Launch (W9)",
             annotation_position="bottom right",
         )
@@ -233,7 +233,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
         render_section_title("Night Contribution Margin per Order by City", icon_key="city")
         fig_city = go.Figure()
         c_sorted = city_prof.sort_values(cm_key, ascending=True)
-        colors = ["#1F2937" if v >= 0 else "#6B7280" for v in c_sorted[cm_key]]
+        colors = [PALETTE["green"] if v >= 0 else PALETTE["red"] for v in c_sorted[cm_key]]
         min_v = float(c_sorted[cm_key].min())
         max_v = float(c_sorted[cm_key].max())
         fig_city.add_trace(

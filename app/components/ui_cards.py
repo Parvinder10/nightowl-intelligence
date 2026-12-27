@@ -24,7 +24,7 @@ class KpiCardSpec:
     delta: str
     subtitle: str
     tone: str = "neu"  # pos | neg | warn | neu
-    accent: str = "#374151"
+    accent: str = "#8B5CF6"
 
 
 def render_page_header(
