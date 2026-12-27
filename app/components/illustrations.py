@@ -677,3 +677,129 @@ EMPTY_DESK_ILLUSTRATION = _compact(
     </svg>
     """
 )
+
+
+KPI_ICONS: dict[str, str] = {
+    "orders": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5.5L9 2.5L15 5.5V12.5L9 15.5L3 12.5V5.5Z" stroke="{CYAN}" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 5.5L9 8.5L15 5.5M9 8.5V15.5" stroke="{CYAN}" stroke-width="1.2"/></svg>'
+    ),
+    "moon_share": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 3.2A5.8 5.8 0 1 0 14.8 11.8A4.6 4.6 0 1 1 11.5 3.2Z" stroke="{VIOLET}" stroke-width="1.4" fill="{VIOLET}" fill-opacity="0.22"/></svg>'
+    ),
+    "basket": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7.5H15L13.5 14H4.5L3 7.5Z" stroke="{GOLD}" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 7.5L8.5 3.5M11.5 7.5L9.5 3.5" stroke="{GOLD}" stroke-width="1.3" stroke-linecap="round"/></svg>'
+    ),
+    "margin": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="6.5" stroke="{CORAL}" stroke-width="1.4"/><path d="M6.5 6.8H11.5M6.5 9H10.5M7 9L11 13" stroke="{GOLD}" stroke-width="1.3" stroke-linecap="round"/></svg>'
+    ),
+    "sla": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="6.5" stroke="{EMERALD}" stroke-width="1.4"/><path d="M9 5.5V9L11.8 10.6" stroke="{INK_LIGHT}" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    ),
+    "repeat": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 9A5.5 5.5 0 1 1 13.3 12" stroke="{VIOLET}" stroke-width="1.5" stroke-linecap="round"/><path d="M11.5 10L13.8 12.5L15.8 10.2" stroke="{CYAN}" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    ),
+    "refund": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 6H6.5C4.6 6 3 7.5 3 9.4C3 11.3 4.6 12.8 6.5 12.8H12.5" stroke="{GOLD}" stroke-width="1.4" stroke-linecap="round"/><path d="M10.5 3.5L13.2 6L10.5 8.5" stroke="{CORAL}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    ),
+    "experiment": _compact(
+        f'<svg viewBox="0 0 18 18" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 9H7.5L13 4.5M7.5 9L13 13.5" stroke="{INK_LIGHT}" stroke-width="1.4" stroke-linecap="round"/><circle cx="14" cy="4.5" r="1.8" fill="{EMERALD}"/><circle cx="14" cy="13.5" r="1.8" fill="{CORAL}"/></svg>'
+    ),
+}
+
+
+def build_animated_midnight_scene_svg(
+    *,
+    night_share_pct: float,
+    var_cm_ord: float,
+    fixed_per_ord: float,
+    net_cm_ord: float,
+    best_city: str,
+    worst_city: str,
+) -> str:
+    """Build dynamic CSS-animated midnight panorama SVG synced to live filtered analytics."""
+    net_col = EMERALD if net_cm_ord >= 0 else CORAL
+    var_sign = "+" if var_cm_ord >= 0 else "-"
+    net_sign = "+" if net_cm_ord >= 0 else "-"
+    return _compact(
+        f"""
+        <svg class="no-stage-scene" viewBox="0 0 880 124" width="880" height="124" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated midnight delivery economy panorama from 00:00 to 04:00 IST">
+          <style>
+            @keyframes twinkle {{ 0%, 100% {{ opacity: .95; }} 50% {{ opacity: .28; }} }}
+            @keyframes flowRoute {{ from {{ stroke-dashoffset: 26; }} to {{ stroke-dashoffset: 0; }} }}
+            @keyframes courierRide {{ 0%, 100% {{ transform: translate(0px, 0px); }} 50% {{ transform: translate(26px, -1.5px); }} }}
+            @keyframes beaconPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: .35; }} }}
+            .st1 {{ animation: twinkle 3.1s ease-in-out infinite; }}
+            .st2 {{ animation: twinkle 4.2s ease-in-out 1.1s infinite; }}
+            .route {{ stroke-dasharray: 7 6; animation: flowRoute 1.6s linear infinite; }}
+            .rider {{ animation: courierRide 4.4s ease-in-out infinite; }}
+            .beacon {{ animation: beaconPulse 2.3s ease-in-out infinite; }}
+            @media (prefers-reduced-motion: reduce) {{ .st1, .st2, .route, .rider, .beacon {{ animation: none; }} }}
+          </style>
+          <rect x="1" y="1" width="878" height="122" rx="12" fill="{BG_DEEP}" stroke="{VIOLET}" stroke-opacity="0.35" stroke-width="1.2"/>
+          <!-- Ambient stars & crescent moon -->
+          <circle cx="52" cy="18" r="1.4" fill="{GOLD}" class="st1"/>
+          <circle cx="116" cy="24" r="1.1" fill="{CYAN}" class="st2"/>
+          <circle cx="192" cy="15" r="1.3" fill="{GOLD}" class="st1"/>
+          <circle cx="288" cy="21" r="1.1" fill="{VIOLET}" class="st2"/>
+          <circle cx="445" cy="16" r="1.4" fill="{GOLD}" class="st1"/>
+          <circle cx="592" cy="22" r="1.1" fill="{CYAN}" class="st2"/>
+          <circle cx="718" cy="15" r="1.3" fill="{GOLD}" class="st1"/>
+          <path d="M24 17A7.2 7.2 0 1 0 32.5 26A5.6 5.6 0 1 1 24 17Z" fill="{GOLD}"/>
+          <!-- Horizon road & glowing delivery arc -->
+          <path d="M16 98H864" stroke="{BORDER}" stroke-width="1.2"/>
+          <path d="M196 98C270 52 385 48 475 88" stroke="{CYAN}" stroke-width="1.8" class="route"/>
+          <path d="M475 88C550 56 640 58 708 86" stroke="{VIOLET}" stroke-width="1.6" class="route"/>
+          <!-- Left dark store city skyline -->
+          <path d="M20 98V58H38V98M38 98V42H58V98M58 98V64H74V98M74 98V34H96V98M96 98V52H116V98M116 98V66H136V98" fill="{BG_PANEL}" stroke="{CYAN}" stroke-opacity="0.72" stroke-width="1.2" stroke-linejoin="round"/>
+          <rect x="44" y="49" width="3" height="3" fill="{GOLD}"/><rect x="50" y="57" width="3" height="3" fill="{GOLD}"/>
+          <rect x="81" y="42" width="3" height="3" fill="{GOLD}"/><rect x="87" y="52" width="3" height="3" fill="{GOLD}"/>
+          <rect x="81" y="66" width="3" height="3" fill="{GOLD}"/><rect x="102" y="61" width="3" height="3" fill="{CYAN}"/>
+          <circle cx="85" cy="30" r="4" fill="{EMERALD}" class="beacon"/>
+          <text x="78" y="114" text-anchor="middle" fill="{EMERALD}" font-family="{MONO_FONT}" font-size="8" font-weight="700">TOP HUB: {escape(best_city.upper())}</text>
+          <!-- Animated 00:00-04:00 IST Midnight Window Clock -->
+          <g transform="translate(148, 30)">
+            <circle cx="28" cy="28" r="24" fill="{BG_PANEL}" stroke="{CYAN}" stroke-opacity="0.7" stroke-width="1.4"/>
+            <path d="M28 4A24 24 0 0 1 48.8 40L28 28Z" fill="{GOLD}" fill-opacity="0.24"/>
+            <path d="M28 4A24 24 0 0 1 48.8 40" stroke="{GOLD}" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M28 28V11M28 28L42 36" stroke="{INK_LIGHT}" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="28" cy="28" r="2.5" fill="{GOLD}"/>
+            <text x="28" y="64" text-anchor="middle" fill="{GOLD}" font-family="{MONO_FONT}" font-size="8" font-weight="700">00–04 IST ({night_share_pct:.1f}% SHARE)</text>
+          </g>
+          <!-- Animated Scooter Courier gliding along midnight route -->
+          <g transform="translate(278, 56)">
+            <g class="rider">
+              <path d="M-14 22H-1M-18 27H-4" stroke="{CYAN}" stroke-width="1.4" stroke-linecap="round"/>
+              <rect x="4" y="10" width="14" height="13" rx="2.5" fill="{VIOLET}" stroke="{INK_LIGHT}" stroke-width="1.1"/>
+              <path d="M7.5 16.5H14.5" stroke="{GOLD}" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="24" cy="7.5" r="4.5" fill="{BG_TILE}" stroke="{INK_LIGHT}" stroke-width="1.2"/>
+              <path d="M21 13L29 21L37 19" stroke="{INK_LIGHT}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 31H32L38 18H41.5" stroke="{CYAN}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="13" cy="34" r="5.5" fill="{BG_DEEP}" stroke="{GOLD}" stroke-width="1.5"/>
+              <circle cx="38" cy="34" r="5.5" fill="{BG_DEEP}" stroke="{GOLD}" stroke-width="1.5"/>
+              <circle cx="43.5" cy="22" r="2" fill="{GOLD}" class="beacon"/>
+            </g>
+          </g>
+          <!-- Mid-route Dark Store Economics Hub -->
+          <g transform="translate(454, 42)">
+            <rect x="0" y="18" width="44" height="34" rx="4" fill="{BG_PANEL}" stroke="{GOLD}" stroke-width="1.35"/>
+            <path d="M-2 18L6 9H38L46 18Z" fill="{BG_TILE}" stroke="{GOLD}" stroke-width="1.2" stroke-linejoin="round"/>
+            <rect x="16" y="32" width="12" height="20" fill="{BG_DEEP}" stroke="{CYAN}" stroke-width="1.1"/>
+            <text x="22" y="70" text-anchor="middle" fill="{CORAL}" font-family="{MONO_FONT}" font-size="8" font-weight="700">STORE FIXED: -₹{abs(fixed_per_ord):.1f}/ORD</text>
+          </g>
+          <!-- Right Destination Skyline (Tier-2 Contrast) -->
+          <path d="M684 98V66H700V98M700 98V56H718V98M718 98V70H734V98" fill="{BG_PANEL}" stroke="{CORAL}" stroke-opacity="0.72" stroke-width="1.2" stroke-linejoin="round"/>
+          <circle cx="709" cy="48" r="3.8" fill="{CORAL}" class="beacon"/>
+          <text x="709" y="114" text-anchor="middle" fill="{CORAL}" font-family="{MONO_FONT}" font-size="8" font-weight="700">DRAG: {escape(worst_city.upper())}</text>
+          <!-- Right Dynamic P&L Equation Pill -->
+          <g transform="translate(752, 16)">
+            <rect x="0" y="0" width="114" height="90" rx="9" fill="{BG_PANEL}" stroke="{net_col}" stroke-opacity="0.75" stroke-width="1.3"/>
+            <text x="57" y="19" text-anchor="middle" fill="{TEXT_MUTED}" font-family="{MONO_FONT}" font-size="7.3" font-weight="600">NET NIGHT OUTCOME</text>
+            <text x="57" y="42" text-anchor="middle" fill="{net_col}" font-family="{MONO_FONT}" font-size="14" font-weight="700">{net_sign}₹{abs(net_cm_ord):.2f}</text>
+            <text x="57" y="55" text-anchor="middle" fill="{INK_LIGHT}" font-family="{MONO_FONT}" font-size="7.2">per delivered order</text>
+            <path d="M14 64H100" stroke="{BORDER}" stroke-width="1"/>
+            <text x="57" y="79" text-anchor="middle" fill="{EMERALD}" font-family="{MONO_FONT}" font-size="7.8" font-weight="700">Var: {var_sign}₹{abs(var_cm_ord):.2f}/ord</text>
+          </g>
+        </svg>
+        """
+    )
+

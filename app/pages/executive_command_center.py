@@ -18,6 +18,7 @@ from app.components.ui_cards import (
     KpiCardSpec,
     render_callout,
     render_kpi_grid,
+    render_midnight_story_stage,
     render_page_header,
     render_section_title,
     render_story_panel,
@@ -116,6 +117,29 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
 
     night_cm = prof["night"][cm_key]
     day_cm = prof["day"][cm_key]
+    vcm_key = "variable_cm_per_order_a" if method == "method_a" else "variable_cm_per_order_b"
+    worst_c = city_prof.iloc[0]
+    best_c = city_prof.iloc[-1]
+    margin_diff = (
+        exp_res["unit_economics_itt"]["free_delivery_total_var_cm_a"]
+        - exp_res["unit_economics_itt"]["control_total_var_cm_a"]
+    )
+
+    render_midnight_story_stage(
+        night_share_pct=kpis["night_order_share_pct"],
+        var_cm_ord=prof["night"][vcm_key],
+        fixed_per_ord=prof["night"]["night_store_cost_per_order"],
+        net_cm_ord=night_cm,
+        best_city=str(best_c["city"]),
+        best_city_cm=float(best_c[cm_key]),
+        best_city_density=float(best_c["orders_per_store_night"]),
+        worst_city=str(worst_c["city"]),
+        worst_city_cm=float(worst_c[cm_key]),
+        worst_city_density=float(worst_c["orders_per_store_night"]),
+        itt_lift_pct=float(exp_res["primary_itt"]["relative_lift_pct"]),
+        itt_margin_diff=float(margin_diff),
+        store_nights_count=int(prof["night"]["store_nights"]),
+    )
 
     render_kpi_grid(
         [
@@ -126,6 +150,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle="Cleaned non-test delivered",
                 tone="neu",
                 accent=PALETTE["cyan"],
+                icon_key="orders",
             ),
             KpiCardSpec(
                 label="Night Order Share",
@@ -134,6 +159,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle=f"of {kpis['delivered_orders_filtered']:,} total",
                 tone="neu",
                 accent=PALETTE["violet"],
+                icon_key="moon_share",
             ),
             KpiCardSpec(
                 label="Night vs Day AOV",
@@ -142,6 +168,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle=f"Day AOV: ₹{kpis['day_aov']:,.2f}",
                 tone="warn",
                 accent=PALETTE["amber"],
+                icon_key="basket",
             ),
             KpiCardSpec(
                 label="Night Contribution Margin",
@@ -150,6 +177,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle=f"Day: ₹{day_cm:+,.2f}/ord",
                 tone="pos" if night_cm >= 0 else "neg",
                 accent=PALETTE["red"] if night_cm < 0 else PALETTE["green"],
+                icon_key="margin",
             ),
             KpiCardSpec(
                 label="Night On-Time SLA",
@@ -158,6 +186,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle=f"Day SLA: {kpis['day_on_time_pct']:.2f}%",
                 tone="pos",
                 accent=PALETTE["green"],
+                icon_key="sla",
             ),
             KpiCardSpec(
                 label="Night Repeat Rate",
@@ -166,6 +195,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle="8-wk observed (>=2 orders)",
                 tone="neu",
                 accent=PALETTE["violet"],
+                icon_key="repeat",
             ),
             KpiCardSpec(
                 label="Night Refund Rate",
@@ -174,6 +204,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle=f"Day refund: {kpis['day_refund_rate_pct']:.2f}%",
                 tone="warn",
                 accent=PALETTE["amber"],
+                icon_key="refund",
             ),
             KpiCardSpec(
                 label="Free-Delivery ITT Lift",
@@ -182,6 +213,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 subtitle="Margin ROI: Negative",
                 tone="neg",
                 accent=PALETTE["red"],
+                icon_key="experiment",
             ),
         ]
     )
@@ -210,6 +242,8 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                     name=f"{dp} Orders",
                     line=dict(color=color, width=2.5),
                     marker=dict(size=7),
+                    fill="tozeroy" if dp == "Night" else None,
+                    fillcolor="rgba(139, 92, 246, 0.14)" if dp == "Night" else None,
                     hovertemplate="Week %{x}<br>%{y:,} orders<extra>" + dp + "</extra>",
                 )
             )
@@ -221,6 +255,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             annotation_position="bottom right",
         )
         apply_plotly_theme(fig_wk, height=370)
+        fig_wk.update_layout(hovermode="x unified")
         fig_wk.update_xaxes(
             title_text="Week Number (W1–W16)",
             tickvals=[1, 3, 5, 7, 9, 11, 13, 15],
