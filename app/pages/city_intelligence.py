@@ -112,7 +112,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
                 x=x_curve,
                 y=y_be,
                 mode="lines",
-                name="Break-Even Curve (Orders x VarCM = ₹2,300)",
+                name="Break-Even (₹2,300 / Store)",
                 line=dict(color="#FBBF24", dash="dash", width=2.6),
             )
         )
@@ -123,10 +123,10 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             "Bengaluru": "BEN",
         }
         pos_map = {
-            "Hyderabad": "bottom left",
-            "Gurugram": "bottom right",
-            "Mumbai": "bottom left",
-            "Bengaluru": "bottom right",
+            "Hyderabad": "middle left",
+            "Gurugram": "bottom center",
+            "Mumbai": "bottom center",
+            "Bengaluru": "middle right",
         }
         fig_q.add_trace(
             go.Scatter(
@@ -194,7 +194,7 @@ def render(ctx: dict[str, Any], filters: dict[str, Any]) -> None:
             x1=1.45,
             fillcolor="rgba(139, 92, 246, 0.13)",
             line_width=0,
-            annotation_text="Peak 00:00–01:59 (71.9% Vol)",
+            annotation_text="Peak 00–02 IST (71.9%)",
             annotation_position="top left",
             annotation_font=dict(color="#DDD6FE", size=10.5),
         )
